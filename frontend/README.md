@@ -5,14 +5,30 @@ React, TypeScript, Tailwind CSS, Vite를 씁니다. AI 추천 데이터 출처: 
 
 ## 실행
 
-Node.js 20.19 이상 또는 22.12 이상이 필요합니다.
+Node.js 20.19 이상 또는 22.12 이상이 필요합니다. 백엔드를 먼저 켭니다.
 
 ```bash
 npm install
-npm run dev        # http://localhost:5173
-npm run typecheck  # 타입 검사
-npm run build      # 배포용 파일을 dist에 만들기
+npm run dev
 ```
+
+브라우저에서 http://localhost:5173 을 엽니다. `npm run typecheck`는 타입 검사입니다.
+
+## 빌드
+
+```bash
+npm run build
+npm run preview
+```
+
+http://localhost:5173 에서 배포될 결과를 확인합니다. 빌드할 때 백엔드에서 음료 자료를 받아 페이지마다 내용이 든 HTML, `sitemap.xml`, `robots.txt`를 만들기 때문에 백엔드가 켜져 있어야 합니다.
+
+| 환경 변수 | 내용 | 넣지 않으면 |
+| --- | --- | --- |
+| `VITE_API_URL` | 백엔드 주소 | `http://localhost:8000` |
+| `VITE_SITE_URL` | 서비스 주소. 검색과 공유에 씁니다 | `http://localhost:5173` |
+
+이 값은 누구나 볼 수 있으니 비밀 키를 넣지 않습니다.
 
 ## GenRank.com 데이터
 
@@ -36,7 +52,7 @@ src/
 │  ├─ profile/   건강 정보, 목표, 설정, 탈퇴
 │  ├─ recommend/ 추천 화면과 계산 규칙
 │  └─ site/      홈, 소개, 추천 기준, Q&A, 문의, 약관
-└─ lib/          서비스 이름, 메뉴 같은 공통 값
+└─ lib/          서비스 이름, 메뉴, 페이지별 검색 정보
 ```
 
 ## 아직 남은 것

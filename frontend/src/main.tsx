@@ -1,13 +1,22 @@
 import { StrictMode } from "react";
-import { createRoot } from "react-dom/client";
+import { createRoot, hydrateRoot } from "react-dom/client";
 import { BrowserRouter } from "react-router";
 import { App } from "./App";
+import type { Catalog } from "./features/catalog/types";
 import "./index.css";
 
-createRoot(document.getElementById("root")!).render(
+const root = document.getElementById("root")!;
+// 미리 만든 HTML에 함께 넣어 둔 음료 자료
+const saved = document.getElementById("catalog")?.textContent;
+const app = (
   <StrictMode>
     <BrowserRouter>
-      <App />
+      <App catalog={saved ? (JSON.parse(saved) as Catalog) : null} />
     </BrowserRouter>
-  </StrictMode>,
+  </StrictMode>
 );
+
+// 이 주소로 만든 HTML일 때만 이어서 쓰고, 아니면 새로 그린다
+const path = window.location.pathname.replace(/(.)\/$/, "$1");
+if (root.dataset.path === path) hydrateRoot(root, app);
+else createRoot(root).render(app);

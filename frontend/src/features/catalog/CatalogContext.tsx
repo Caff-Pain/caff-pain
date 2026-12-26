@@ -15,8 +15,9 @@ interface CatalogState {
 
 const CatalogContext = createContext<CatalogState | null>(null);
 
-export function CatalogProvider({ children }: { children: ReactNode }) {
-  const [catalog, setCatalog] = useState<Catalog | null>(null);
+// initial을 먼저 보여 주고, 최신 자료를 받으면 바꾼다
+export function CatalogProvider({ initial, children }: { initial: Catalog | null; children: ReactNode }) {
+  const [catalog, setCatalog] = useState(initial);
   const [error, setError] = useState<string | null>(null);
   const [slow, setSlow] = useState(false);
 
