@@ -1,0 +1,75 @@
+@import "tailwindcss";
+
+/* 로고에서 가져온 색 */
+@theme {
+  --font-sans: "Gothic A1", "Apple SD Gothic Neo", "Noto Sans KR", "Noto Sans CJK KR", sans-serif;
+  --color-espresso: #24130e;
+  --color-mocha: #6b4636;
+  --color-tangerine: #ff7a45;
+  --color-apricot: #ffd6c4;
+  --color-honey: #ffc83d;
+  --color-butter: #fff1c9;
+  --color-line: #e8dcd6;
+  --color-rust: #a83a12;
+  --animate-stamp: stamp 0.28s ease-out both;
+  --animate-pop: pop 0.18s ease-out both;
+
+  @keyframes stamp {
+    from {
+      opacity: 0;
+      transform: scale(1.5) rotate(-6deg);
+    }
+  }
+  @keyframes pop {
+    from {
+      opacity: 0;
+      transform: scale(0.9);
+    }
+  }
+}
+
+@layer base {
+  html {
+    scroll-padding-top: 5rem;
+  }
+  body {
+    @apply bg-white font-sans text-espresso antialiased;
+    word-break: keep-all;
+    overflow-wrap: break-word;
+  }
+  button,
+  label,
+  summary {
+    cursor: pointer;
+  }
+  button:disabled {
+    cursor: not-allowed;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-rust);
+    outline-offset: 3px;
+  }
+  /* 어두운 바탕에서도 초점이 보이게 */
+  .on-dark :focus-visible {
+    outline-color: var(--color-honey);
+  }
+}
+
+/* 영수증의 톱니 모양 아래쪽 */
+@utility receipt-edge {
+  --t: 10px;
+  padding-bottom: calc(var(--t) + 1.5rem);
+  mask:
+    linear-gradient(#000 0 0) top / 100% calc(100% - var(--t)) no-repeat,
+    conic-gradient(from 135deg at top, #000 90deg, #0000 0) bottom / calc(var(--t) * 2) var(--t) repeat-x;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-delay: 0s !important;
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

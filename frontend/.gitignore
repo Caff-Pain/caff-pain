@@ -1,0 +1,17 @@
+# 비밀 값
+.env
+.env.*
+!.env.example
+
+# 설치와 빌드 결과
+node_modules/
+dist/
+*.tsbuildinfo
+
+# 로그
+*.log
+
+# Mac과 편집기
+.DS_Store
+.idea/
+.vscode/

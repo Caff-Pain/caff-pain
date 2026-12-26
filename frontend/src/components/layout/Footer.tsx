@@ -1,0 +1,49 @@
+import { Link } from "react-router";
+import { NAV, SITE } from "../../lib/site";
+
+const link = "inline-flex min-h-11 items-center hover:underline underline-offset-4";
+
+export function Footer() {
+  return (
+    <footer className="border-t border-line text-sm text-mocha">
+      <div className="mx-auto max-w-5xl px-5 py-6 sm:px-8">
+        <nav aria-label="아래쪽 메뉴">
+          <ul className="flex flex-wrap gap-x-5">
+            {NAV.map((n) => (
+              <li key={n.to}>
+                <Link to={n.to} className={link}>
+                  {n.label}
+                </Link>
+              </li>
+            ))}
+            <li>
+              <Link to="/terms" className={link}>
+                이용약관
+              </Link>
+            </li>
+            <li>
+              <Link to="/privacy" className={`${link} font-bold text-espresso`}>
+                개인정보 처리방침
+              </Link>
+            </li>
+            <li>
+              <a href={SITE.github} className={link}>
+                GitHub
+              </a>
+            </li>
+          </ul>
+        </nav>
+        <p className="mt-3">
+          {SITE.service}는 음료를 고를 때 참고하는 서비스이며, 진단이나 치료를 대신하지 않습니다.
+        </p>
+        <p className="mt-1">
+          AI 추천 데이터 출처:{" "}
+          <a href={SITE.genrank} className="underline underline-offset-4">
+            GenRank.com
+          </a>
+        </p>
+        <p className="mt-3">© 2026 {SITE.team}</p>
+      </div>
+    </footer>
+  );
+}

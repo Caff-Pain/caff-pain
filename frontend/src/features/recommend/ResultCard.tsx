@@ -1,0 +1,105 @@
+import { Button } from "../../components/ui/Button";
+import { DrinkIcon } from "../../components/ui/DrinkIcon";
+import { amount } from "../catalog/format";
+import { Mentions } from "../catalog/GenRankLink";
+import type { Catalog } from "../catalog/types";
+import type { Check, Result } from "./types";
+
+const MARKS = {
+  pass: { label: "맞음", color: "text-tangerine", path: <circle cx="12" cy="12" r="8" /> },
+  fail: { label: "맞지 않음", color: "text-mocha", path: <path d="M5 5l14 14M19 5L5 19" /> },
+  unknown: { label: "확인할 수 없음", color: "text-mocha", path: <path d="M5 12h14" /> },
+};
+
+const next = "inline-flex min-h-11 items-center font-bold underline underline-offset-4";
+
+// 여섯 조건을 한 줄 표로 보여 준다
+function Checks({ checks }: { checks: Check[] }) {
+  return (
+    <ul className="grid grid-cols-3 gap-px border-y border-line bg-line md:grid-cols-6">
+      {checks.map((c, i) => {
+        const mark = MARKS[c.status];
+        return (
+          <li key={c.label} className="bg-white px-1 py-3 text-center text-sm">
+            <span className="text-mocha">{c.label}</span>
+            <svg
+              viewBox="0 0 24 24"
+              className={`mx-auto my-1 size-6 animate-stamp ${mark.color}`}
+              style={{ animationDelay: `${i * 60}ms` }}
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="3.5"
+              strokeLinecap="round"
+              aria-hidden="true"
+            >
+              {mark.path}
+            </svg>
+            <span className="block font-bold">{c.value}</span>
+            <span className="sr-only">{mark.label}</span>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+// 맨 위에 놓는 첫 번째 결과
+export function TopResult({
+  result,
+  catalog,
+  onDrink,
+}: {
+  result: Result;
+  catalog: Catalog;
+  onDrink?: () => void;
+}) {
+  const { brand, drink, checks, passed } = result;
+  return (
+    <article className="overflow-hidden border-t-2 border-espresso">
+      <div className="flex items-center gap-4 py-5">
+        <DrinkIcon name={drink.name} temp={drink.temp} className="h-20 shrink-0" />
+        <div className="min-w-0 flex-1">
+          <h3 className="text-xl font-bold sm:text-2xl">{drink.name}</h3>
+          <p className="mt-0.5 text-mocha">
+            {brand.name}, <Mentions brand={brand} catalog={catalog} />
+          </p>
+        </div>
+        <p className="shrink-0 text-right">
+          <strong className="text-3xl font-bold tabular-nums">{passed}/6</strong>
+          <span className="block text-sm text-mocha">맞는 조건</span>
+        </p>
+      </div>
+      <Checks key={drink.id} checks={checks} />
+      {onDrink && (
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-2 py-4">
+          <Button onClick={onDrink}>이걸 마셨어요</Button>
+          <a href={`https://map.kakao.com/link/search/${encodeURIComponent(brand.name)}`} className={next}>
+            가까운 {brand.name} 찾기
+          </a>
+          <a href={drink.url} className={next}>
+            공식 메뉴에서 확인
+          </a>
+        </div>
+      )}
+    </article>
+  );
+}
+
+// 그 아래에 놓는 한 줄 결과
+export function ResultRow({ result }: { result: Result }) {
+  const { brand, drink, checks, passed } = result;
+  const missing = checks.filter((c) => c.status !== "pass").map((c) => `${c.label} ${c.value}`);
+  return (
+    <li className="flex items-center gap-4 border-b border-line py-3">
+      <DrinkIcon name={drink.name} temp={drink.temp} className="h-11 w-10 shrink-0" />
+      <div className="min-w-0 flex-1">
+        <p className="font-bold">{drink.name}</p>
+        <p className="text-sm text-mocha">
+          {brand.name}, 당류 {amount(drink.sugarG, "g")}, 카페인 {amount(drink.caffeineMg, "mg")}
+        </p>
+        {missing.length > 0 && <p className="text-sm text-rust">안 맞는 조건: {missing.join(" / ")}</p>}
+      </div>
+      <p className="shrink-0 font-bold tabular-nums">{passed}/6</p>
+    </li>
+  );
+}
