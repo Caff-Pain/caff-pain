@@ -27,3 +27,9 @@ app.include_router(auth_router)
 app.include_router(brands_router)
 app.include_router(profile_router)
 app.include_router(catalog_router)
+
+
+# 서버가 켜져 있는지 확인
+@app.get("/health")
+def health():
+    return {"status": "ok"}
