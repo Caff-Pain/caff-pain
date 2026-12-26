@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
 import { Link, NavLink, useLocation } from "react-router";
 import { useAuth } from "../../features/auth/AuthContext";
-import { NAV } from "../../lib/site";
+import { NAV, SITE } from "../../lib/site";
 import { ButtonLink } from "../ui/Button";
-import { Logo } from "../ui/Logo";
+import { Cup } from "../ui/Cup";
 import { ProfileMenu } from "./ProfileMenu";
 
 const link = ({ isActive }: { isActive: boolean }) =>
@@ -21,8 +21,9 @@ export function Header() {
   return (
     <header className="sticky top-0 z-30 bg-honey">
       <div className="mx-auto flex h-16 max-w-5xl items-center gap-2 px-5 sm:gap-4 sm:px-8">
-        <Link to={account ? "/app" : "/"} aria-label="아까 마신 거까지 홈" className="shrink-0">
-          <Logo className="h-6 sm:h-7" />
+        <Link to={account ? "/app" : "/"} aria-label={`${SITE.service} 홈`} className="flex min-h-11 shrink-0 items-center gap-1.5 font-extrabold sm:text-xl">
+          <Cup body="#24130e" className="hidden h-8 min-[375px]:block" />
+          {SITE.service}
         </Link>
         <nav aria-label="주 메뉴" className="ml-4 hidden lg:flex">
           {items.map((n) => (
@@ -36,7 +37,7 @@ export function Header() {
             <ProfileMenu account={account} />
           ) : status === "loading" ? null : (
             <>
-              <Link to="/login" className="flex min-h-11 items-center px-2 font-bold hover:underline sm:px-3">
+              <Link to="/login" className="hidden min-h-11 items-center px-2 font-bold hover:underline min-[340px]:flex sm:px-3">
                 로그인
               </Link>
               <ButtonLink to="/signup" className="min-h-11! px-3! sm:px-4!">
