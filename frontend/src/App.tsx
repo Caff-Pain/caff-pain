@@ -9,6 +9,7 @@ import { RequireAuth } from "./features/auth/RequireAuth";
 import { SignupPage } from "./features/auth/SignupPage";
 import { CatalogProvider } from "./features/catalog/CatalogContext";
 import { BrandPage, BrandsPage, PickPage } from "./features/catalog/CatalogPages";
+import type { Catalog } from "./features/catalog/types";
 import { SettingsPage } from "./features/profile/SettingsPage";
 import { RecommendPage } from "./features/recommend/RecommendPage";
 import { ContactPage } from "./features/site/ContactPage";
@@ -16,7 +17,8 @@ import { HomePage } from "./features/site/HomePage";
 import { AboutPage, CriteriaPage, FaqPage, NotFoundPage } from "./features/site/InfoPages";
 import { PrivacyPage, TermsPage } from "./features/site/LegalPages";
 
-export function App() {
+// catalog는 미리 만든 HTML에 들어 있는 음료 자료. 없으면 화면을 연 뒤에 불러온다
+export function App({ catalog }: { catalog: Catalog | null }) {
   const { pathname } = useLocation();
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -24,7 +26,7 @@ export function App() {
 
   return (
     <AuthProvider>
-      <CatalogProvider>
+      <CatalogProvider initial={catalog}>
       <a
         href="#main"
         className="sr-only z-50 bg-honey px-4 py-3 font-bold focus:not-sr-only focus:fixed focus:top-2 focus:left-2"

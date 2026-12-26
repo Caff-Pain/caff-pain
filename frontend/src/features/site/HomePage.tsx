@@ -1,5 +1,4 @@
-import type { ReactNode } from "react";
-import { useSearchParams } from "react-router";
+import { type ReactNode, useEffect, useState } from "react";
 import { Banner } from "../../components/ui/Banner";
 import { Notice } from "../../components/ui/Notice";
 import { usePageTitle } from "../../lib/usePageTitle";
@@ -11,11 +10,13 @@ import { QuickStart } from "../recommend/QuickStart";
 // 처음 들어온 사람에게 보여 주는 소개. 음료를 누르면 추천 화면(/app)으로 간다
 export function HomePage() {
   usePageTitle();
-  const [params] = useSearchParams();
+  // 미리 만든 HTML과 같게 그린 다음에 주소를 확인한다
+  const [withdrawn, setWithdrawn] = useState(false);
+  useEffect(() => setWithdrawn(new URLSearchParams(window.location.search).has("withdrawn")), []);
 
   return (
     <>
-      {params.has("withdrawn") && (
+      {withdrawn && (
         <div className="mx-auto max-w-5xl px-5 py-4 sm:px-8">
           <Notice role="status">탈퇴했어요. 저장된 정보를 모두 지웠어요.</Notice>
         </div>

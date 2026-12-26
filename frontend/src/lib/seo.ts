@@ -1,0 +1,91 @@
+import { PICKS } from "../features/catalog/picks";
+import type { Catalog } from "../features/catalog/types";
+import { SITE } from "./site";
+
+export interface PageMeta {
+  path: string;
+  title: string;
+  description: string;
+  // public 폴더의 공유 그림
+  image: string;
+}
+
+const og = (name: string) => `/og/${name}.png`;
+const withSite = (title: string) => `${title} | ${SITE.service}`;
+
+// 검색엔진이 읽을 페이지. 빌드할 때 페이지마다 HTML을 만든다
+export function publicPages({ brands, drinks }: Catalog): PageMeta[] {
+  const names = brands.map((b) => b.name).join(", ");
+  return [
+    {
+      path: "/",
+      title: `${SITE.service} | 다음 카페 음료 고르기`,
+      description:
+        "카페에서 두 번째 잔을 고를 때, 아까 마신 음료의 당류와 카페인을 빼고 AI가 추천한 카페에서 나에게 맞는 음료를 골라요.",
+      image: og("home"),
+    },
+    {
+      path: "/brands",
+      title: withSite("카페별 음료의 당류와 카페인"),
+      description: `${names}의 음료 ${drinks.length}개를 당류, 카페인, 알레르기 정보로 비교해요.`,
+      image: og("brands"),
+    },
+    ...brands.map((b) => ({
+      path: `/brands/${b.id}`,
+      title: withSite(`${b.name} 음료의 당류와 카페인`),
+      description: `${b.name} 음료 ${drinks.filter((d) => d.brandId === b.id).length}개의 당류, 카페인, 알레르기 정보예요. AI가 이 카페를 얼마나 언급했는지도 함께 보여 줘요.`,
+      image: og(b.id),
+    })),
+    ...PICKS.map((p) => ({
+      path: `/picks/${p.id}`,
+      title: withSite(`${p.title} ${drinks.filter(p.match).length}개`),
+      description: `${names}에서 찾은 ${p.title}예요. ${p.lead}`,
+      image: og(p.id),
+    })),
+    {
+      path: "/about",
+      title: withSite("서비스 소개"),
+      description: "하루에 카페 음료를 두 잔 이상 마시거나, 당류와 카페인, 알레르기 성분을 살피는 사람을 위해 만들었어요.",
+      image: og("about"),
+    },
+    {
+      path: "/criteria",
+      title: withSite("추천 기준"),
+      description: "당류, 카페인, 알레르기, 온도, 크기, AI 추천의 여섯 조건을 어떻게 확인하고 순서를 정하는지 설명해요.",
+      image: og("criteria"),
+    },
+    {
+      path: "/faq",
+      title: withSite("Q&A"),
+      description: "추천 순서, 음료 수치의 출처, 알레르기 표시, 건강 정보와 탈퇴에 관한 답을 모았어요.",
+      image: og("faq"),
+    },
+    {
+      path: "/contact",
+      title: withSite("문의"),
+      description: "틀린 음료 정보나 추가하고 싶은 카페를 알려 주세요.",
+      image: og("home"),
+    },
+    {
+      path: "/terms",
+      title: withSite("이용약관"),
+      description: `${SITE.service}의 서비스 내용, 가입, 음료 정보, 탈퇴에 관한 약관이에요.`,
+      image: og("home"),
+    },
+    {
+      path: "/privacy",
+      title: withSite("개인정보 처리방침"),
+      description: "어떤 정보를 왜 수집하고, 어떻게 보관하고 지우는지 설명해요.",
+      image: og("home"),
+    },
+  ];
+}
+
+// 사람마다 내용이 달라 빈 HTML만 만드는 페이지
+export const APP_PAGES = [
+  { path: "/login", title: withSite("로그인") },
+  { path: "/login/callback", title: withSite("로그인") },
+  { path: "/signup", title: withSite("회원가입") },
+  { path: "/app", title: withSite("내 추천") },
+  { path: "/app/settings", title: withSite("설정") },
+];

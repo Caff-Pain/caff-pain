@@ -1,7 +1,7 @@
 export const SITE = {
   service: "아까 마신 거까지",
   team: "Caff-Pain",
-  github: "https://github.com/Caff-Pain",
+  github: "https://github.com/Caff-Pain/caff-pain",
   genrank: "https://www.genrank.com/ko-kr",
   genrankCafes: "https://www.genrank.com/ko-kr/c/places-cafes",
   // 문의 메일을 정하면 채우기. 비어 있으면 화면에 "준비 중"으로 나온다
