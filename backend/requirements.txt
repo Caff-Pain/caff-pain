@@ -1,0 +1,19 @@
+# == 지금 필요 (라우터) == #
+fastapi==0.168.3
+uvicorn==0.55.0
+pydantic==2.13.5
+
+
+# == DB 단계 == #
+SQLAlchemy==2.0.58
+alembic==1.20.1
+psycopg==3.3.5
+psycopg-binary==3.3.5
+
+
+# == 설정과 카카오 로그인 단계 == #
+pydantic-settings==2.16.4
+httpx==0.28.1
+PyJWT==2.15.0
+cryptography==48.0.1 ; sys_platform == "darwin" and platform_machine == "x86_64"
+cryptography==50.0.2 ; sys_platform != "darwin" or platform_machine != "x86_64"
