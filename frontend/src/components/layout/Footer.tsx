@@ -1,5 +1,6 @@
 import { Link } from "react-router";
 import { NAV, SITE } from "../../lib/site";
+import { Logo } from "../ui/Logo";
 
 const link = "inline-flex min-h-11 items-center hover:underline underline-offset-4";
 
@@ -42,7 +43,10 @@ export function Footer() {
             GenRank.com
           </a>
         </p>
-        <p className="mt-3">© 2026 {SITE.team}</p>
+        <p className="mt-5 flex items-center gap-2">
+          만든 팀 <Logo className="h-5 text-espresso" />
+        </p>
+        <p className="mt-2">© 2026 {SITE.team}</p>
       </div>
     </footer>
   );
