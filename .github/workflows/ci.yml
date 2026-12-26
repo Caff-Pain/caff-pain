@@ -1,0 +1,75 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    services:
+      db:
+        image: postgres:18.7
+        env:
+          POSTGRES_USER: caffpain
+          POSTGRES_DB: caffpain
+          POSTGRES_PASSWORD: ci
+        ports:
+          - 5433:5432
+        options: >-
+          --health-cmd "pg_isready -U caffpain"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    # 검사용 가짜 값. 실제 키는 쓰지 않는다
+    env:
+      POSTGRES_PASSWORD: ci
+      KAKAO_REST_API_KEY: ci
+      KAKAO_CLIENT_SECRET: ci
+      KAKAO_ADMIN_KEY: ci
+      GENRANK_API_KEY: ci
+      JWT_SECRET: ci
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version-file: backend/.python-version
+          cache: pip
+          cache-dependency-path: backend/requirements.txt
+      - run: pip install -r requirements.txt
+      - name: 검사용 암호화 키 만들기
+        run: echo "HEALTH_KEY=$(python -c 'from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())')" >> "$GITHUB_ENV"
+      - name: DB 테이블 만들기
+        run: alembic upgrade head
+      - name: 모델과 테이블이 같은지 확인
+        run: alembic check
+      - name: 서버가 켜지는지 확인
+        run: |
+          uvicorn app.main:app --port 8000 &
+          curl --fail --silent --show-error --retry 20 --retry-delay 1 --retry-connrefused http://127.0.0.1:8000/health
+
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npm run typecheck
+      - name: 화면 빌드
+        run: npx vite build
+      - name: HTML을 미리 만드는 코드 빌드
+        run: npx vite build --ssr src/entry-server.tsx --outDir dist-ssr
