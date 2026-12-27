@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Button } from "../../components/ui/Button";
 
 // 휴대폰에서는 공유 창을 열고, 없으면 주소를 복사한다
-export function ShareButton({ path, text }: { path: string; text: string }) {
+export function ShareButton({ path, text, className }: { path: string; text: string; className?: string }) {
   const [said, setSaid] = useState("");
 
   const share = async () => {
@@ -27,10 +27,10 @@ export function ShareButton({ path, text }: { path: string; text: string }) {
 
   return (
     <>
-      <Button variant="outline" onClick={() => void share()}>
+      <Button variant="outline" className={className} onClick={() => void share()}>
         이 결과 공유하기
       </Button>
-      <span role="status" className="text-mocha">
+      <span role="status" className="text-mocha empty:absolute">
         {said}
       </span>
     </>

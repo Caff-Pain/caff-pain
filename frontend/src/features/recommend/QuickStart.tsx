@@ -54,6 +54,9 @@ function Pouring({ catalog, onStart }: { catalog: Catalog; onStart: (id?: string
       <div className="md:order-2 md:row-span-2 md:-mt-32">
         <Glass had={had} next={next} before={before} after={after} className="w-full" />
         <p className="text-center text-sm font-medium">컵 하나가 하루 목표예요</p>
+        <ButtonLink to={`/cup?d=${had.id}`} variant="accent" className="mt-3 w-full px-1! whitespace-nowrap">
+          화면을 컵으로 쓰기
+        </ButtonLink>
       </div>
       <fieldset className="min-w-0">
         <legend className="mb-1 text-lg font-bold">아까 뭐 마셨어요?</legend>
@@ -90,11 +93,8 @@ function Pouring({ catalog, onStart }: { catalog: Catalog; onStart: (id?: string
           <GenRankSource catalog={catalog} />
         </div>
         <div className="mt-5 flex flex-wrap gap-3">
-          <Button onClick={() => onStart(had.id)}>이걸 마셨어요, 다음 잔 고르기</Button>
-          <ButtonLink to={`/cup?d=${had.id}`} variant="outline">
-            화면을 컵으로 쓰기
-          </ButtonLink>
-          <Button variant="quiet" className="px-1!" onClick={() => onStart()}>
+          <Button className="w-full sm:w-auto" onClick={() => onStart(had.id)}>이걸 마셨어요, 다음 잔 고르기</Button>
+          <Button variant="outline" className="w-full sm:w-auto" onClick={() => onStart()}>
             다른 음료를 마셨어요
           </Button>
         </div>
