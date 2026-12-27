@@ -50,7 +50,7 @@ export function MenuBoard({
           개 남음
         </p>
       </div>
-      <div className="grid grid-cols-2 gap-x-4 gap-y-7 px-4 py-6 sm:gap-x-8 sm:px-7 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-x-4 gap-y-7 px-4 py-6 sm:gap-x-8 sm:px-7 md:grid-cols-3 lg:grid-cols-5">
         {brands.map((brand) => {
           const own = drinks.filter((d) => d.brandId === brand.id);
           return (

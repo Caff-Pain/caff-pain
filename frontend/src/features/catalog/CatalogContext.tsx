@@ -1,6 +1,7 @@
 import { createContext, type ReactNode, useCallback, useContext, useEffect, useState } from "react";
 import { loadCatalog } from "../../api/catalog";
 import { errorText } from "../../api/client";
+import { EmptyState } from "../../components/ui/EmptyState";
 import { Button } from "../../components/ui/Button";
 import type { Catalog } from "./types";
 
@@ -49,12 +50,10 @@ export function WithCatalog({ children }: { children: (catalog: Catalog) => Reac
   if (catalog?.brands.length && catalog.drinks.length) return children(catalog);
   if (catalog) {
     return (
-      <div role="status" className="py-10">
-        <p className="font-bold">지금은 보여 드릴 카페와 음료가 없어요.</p>
-        <p className="mt-1 text-mocha">GenRank.com에서 새 측정이 나오는 중일 수 있어요. 잠시 뒤 다시 확인해 주세요.</p>
-        <Button className="mt-4" onClick={retry}>
-          다시 확인
-        </Button>
+      <div className="py-10">
+        <EmptyState title="지금은 보여 드릴 카페와 음료가 없어요" actions={<Button onClick={retry}>다시 확인</Button>}>
+          GenRank.com에서 새 측정이 나오는 중일 수 있어요. 잠시 뒤 다시 확인해 주세요.
+        </EmptyState>
       </div>
     );
   }
