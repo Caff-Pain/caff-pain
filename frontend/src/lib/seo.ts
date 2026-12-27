@@ -1,3 +1,4 @@
+import { countLeft, DAY_GOAL, isKnown } from "../features/after/after";
 import { PICKS } from "../features/catalog/picks";
 import type { Catalog } from "../features/catalog/types";
 import { SITE } from "./site";
@@ -42,6 +43,22 @@ export function publicPages({ brands, drinks }: Catalog): PageMeta[] {
       description: `${names}에서 찾은 ${p.title}예요. ${p.lead}`,
       image: og(p.id),
     })),
+    {
+      path: "/after",
+      title: withSite("한 잔이 지운 메뉴"),
+      description: `아까 마신 음료를 누르면, 하루 목표를 넘게 되는 음료를 ${names} 메뉴판에서 지워요.`,
+      image: og("after"),
+    },
+    ...drinks.filter(isKnown).map((d) => {
+      const name = `${brands.find((b) => b.id === d.brandId)?.name} ${d.name}`;
+      const left = countLeft(d, drinks, DAY_GOAL);
+      return {
+        path: `/after/${d.id}`,
+        title: withSite(`${name} 한 잔을 마시면 남는 음료 ${left}개`),
+        description: `${name} 한 잔을 마신 뒤 하루 목표(당류 ${DAY_GOAL.sugarG} g, 카페인 ${DAY_GOAL.caffeineMg} mg) 안에서 더 마실 수 있는 음료는 ${drinks.length}개 중 ${left}개예요.`,
+        image: og("after"),
+      };
+    }),
     {
       path: "/about",
       title: withSite("서비스 소개"),

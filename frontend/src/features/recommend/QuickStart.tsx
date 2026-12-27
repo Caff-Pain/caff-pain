@@ -1,24 +1,15 @@
-import { useNavigate } from "react-router";
 import { Button } from "../../components/ui/Button";
 import { DrinkIcon } from "../../components/ui/DrinkIcon";
-import { useAuth } from "../auth/AuthContext";
 import { useCatalog } from "../catalog/CatalogContext";
-import { writeDay } from "./dayLog";
+import { useStart } from "./useStart";
 
 // 첫 화면에 카페마다 하나씩 놓는 음료
 const CHOICES = ["compose-06", "mega-07", "paik-07", "starbucks-11"];
 
 // 첫 화면에서 아까 마신 음료를 누르면 바로 추천을 본다
 export function QuickStart() {
-  const { account, startAsGuest } = useAuth();
   const { catalog } = useCatalog();
-  const navigate = useNavigate();
-
-  const start = (ids?: string[]) => {
-    if (ids) writeDay(ids);
-    if (!account) startAsGuest();
-    navigate("/app");
-  };
+  const start = useStart();
   const drinks = CHOICES.flatMap((id) => catalog?.drinks.find((d) => d.id === id) ?? []);
 
   return (
