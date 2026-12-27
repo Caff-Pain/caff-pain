@@ -26,8 +26,9 @@ function slopeOf({ w, h }: Box, level: number, tilt: number): number {
 }
 
 // 얼음은 수면을 따라 오르내리고 함께 기운다
-function afloat({ x, y, w, h }: Box, ice: number, i: number, level: number, slope: number, wave: number[]): string {
-  const { at, turn } = ICE[i];
+function afloat({ x, y, w, h }: Box, ice: number, i: number, level: number, slope: number, wave: number[], shift: number): string {
+  const turn = ICE[i].turn;
+  const at = ICE[i].at + shift;
   const top = y + h * (1 - level) + slope * (at - 0.5) * w - (wave[Math.round(at * POINTS)] ?? 0);
   return `translate(${(x + at * w).toFixed(1)} ${(top + ice * 0.45).toFixed(1)}) rotate(${(turn + (Math.atan(slope) * 180) / Math.PI).toFixed(1)})`;
 }
@@ -68,22 +69,24 @@ export function Liquid({
 }) {
   const paths = [useRef<SVGPathElement>(null), useRef<SVGPathElement>(null)] as const;
   const clips = [useRef<SVGPathElement>(null), useRef<SVGPathElement>(null)] as const;
+  // 글이 있으면 얼음을 그 오른쪽으로 옮긴다
+  const shift = label ? 0.18 : 0;
   const cubes = useRef<(SVGRectElement | null)[]>([]);
   const now = useRef({ levels: [...levels], tilt: 0, spin: 0, wave: Array<number>(POINTS + 1).fill(0), speed: Array<number>(POINTS + 1).fill(0) });
-  const goal = useRef({ box, levels, ice });
-  goal.current = { box, levels, ice };
+  const goal = useRef({ box, levels, ice, shift });
+  goal.current = { box, levels, ice, shift };
   const frame = useRef(0);
 
   const draw = useCallback(() => {
     const s = now.current;
-    const { box: b, ice: size } = goal.current;
+    const { box: b, ice: size, shift: right } = goal.current;
     const slope = slopeOf(b, s.levels[1], s.tilt);
     const shapes = [shape(b, s.levels[0], slope, s.wave.map((n) => n * 0.5)), shape(b, s.levels[1], slope, s.wave)];
     shapes.forEach((d, i) => {
       paths[i].current?.setAttribute("d", d);
       clips[i].current?.setAttribute("d", d);
     });
-    cubes.current.forEach((el, i) => el?.setAttribute("transform", afloat(b, size, i, s.levels[1], slope, s.wave)));
+    cubes.current.forEach((el, i) => el?.setAttribute("transform", afloat(b, size, i, s.levels[1], slope, s.wave, right)));
   }, [clips[0], clips[1], paths[0], paths[1]]);
 
   const step = useCallback(() => {
@@ -160,7 +163,7 @@ export function Liquid({
             fillOpacity=".5"
             stroke="#fff"
             strokeWidth="2"
-            transform={afloat(box, ice, i, levels[1], 0, [])}
+            transform={afloat(box, ice, i, levels[1], 0, [], shift)}
           />
         ))}
       {label && (
