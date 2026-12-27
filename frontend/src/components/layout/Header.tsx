@@ -7,7 +7,7 @@ import { Cup } from "../ui/Cup";
 import { ProfileMenu } from "./ProfileMenu";
 
 const link = ({ isActive }: { isActive: boolean }) =>
-  `flex min-h-11 items-center px-3 font-medium underline-offset-8 hover:underline ${isActive ? "font-bold underline decoration-2" : ""}`;
+  `flex min-h-11 items-center px-3 font-medium whitespace-nowrap underline-offset-8 hover:underline ${isActive ? "font-bold underline decoration-tangerine decoration-3" : ""}`;
 
 export function Header() {
   const { account, status } = useAuth();
@@ -19,14 +19,15 @@ export function Header() {
   const items = account ? [{ to: "/app", label: "내 추천" }, ...NAV.filter((n) => n.to !== "/about")] : NAV;
 
   return (
-    <header className="sticky top-0 z-30 bg-honey">
+    <header className="sticky top-0 z-30 border-b border-line bg-white">
       <div className="mx-auto flex h-16 max-w-5xl items-center gap-2 px-5 sm:gap-4 sm:px-8">
-        <Link to={account ? "/app" : "/"} aria-label={`${SITE.service} 홈`} className="flex min-h-11 shrink-0 items-center gap-1.5 font-extrabold sm:text-xl">
+        <Link to={account ? "/app" : "/"} aria-label={`${SITE.service} 홈`} className="flex min-h-11 shrink-0 items-center gap-1.5 font-extrabold whitespace-nowrap sm:text-xl">
           <Cup body="#24130e" className="hidden h-8 min-[375px]:block" />
           {SITE.service}
         </Link>
         <nav aria-label="주 메뉴" className="ml-4 hidden lg:flex">
-          {items.map((n) => (
+          {/* 문의는 자리가 좁아서 아래쪽 메뉴에만 둔다 */}
+          {items.filter((n) => n.to !== "/contact").map((n) => (
             <NavLink key={n.to} to={n.to} className={link}>
               {n.label}
             </NavLink>
@@ -37,10 +38,10 @@ export function Header() {
             <ProfileMenu account={account} />
           ) : status === "loading" ? null : (
             <>
-              <Link to="/login" className="hidden min-h-11 items-center px-2 font-bold hover:underline min-[340px]:flex sm:px-3">
+              <Link to="/login" className="hidden min-h-11 items-center px-1 font-bold whitespace-nowrap hover:underline min-[340px]:flex sm:px-3">
                 로그인
               </Link>
-              <ButtonLink to="/signup" className="min-h-11! px-3! sm:px-4!">
+              <ButtonLink to="/signup" className="min-h-11! px-2.5! whitespace-nowrap sm:px-4!">
                 회원가입
               </ButtonLink>
             </>
@@ -51,7 +52,7 @@ export function Header() {
             aria-controls="mobile-menu"
             aria-label={open ? "메뉴 닫기" : "메뉴 열기"}
             onClick={() => setOpen(!open)}
-            className="grid size-11 place-items-center rounded lg:hidden"
+            className="-mr-2.5 grid size-11 place-items-center rounded lg:hidden"
           >
             <svg viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden="true">
               <path d={open ? "M5 5l14 14M19 5L5 19" : "M3 6h18M3 12h18M3 18h18"} />
@@ -60,7 +61,7 @@ export function Header() {
         </div>
       </div>
       {open && (
-        <nav id="mobile-menu" aria-label="주 메뉴" className="border-t border-espresso/15 px-2 py-2 lg:hidden">
+        <nav id="mobile-menu" aria-label="주 메뉴" className="border-t border-line px-2 py-2 lg:hidden">
           {items.map((n) => (
             <NavLink key={n.to} to={n.to} className={link}>
               {n.label}

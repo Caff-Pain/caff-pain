@@ -47,7 +47,7 @@ export function ProfileMenu({ account }: { account: Account }) {
         aria-expanded={open}
         aria-controls="profile-panel"
         onClick={() => setOpen(!open)}
-        className="flex min-h-11 items-center gap-2 rounded-full pr-1 pl-1 hover:bg-white/50 sm:pr-3"
+        className="flex min-h-11 items-center gap-2 rounded-full pr-1 pl-1 hover:bg-butter sm:pr-3"
       >
         <span aria-hidden="true" className="grid size-9 place-items-center rounded-full bg-espresso font-bold text-white">
           {initial}
