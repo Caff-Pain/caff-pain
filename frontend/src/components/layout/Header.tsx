@@ -69,6 +69,17 @@ export function Header() {
               {n.label}
             </NavLink>
           ))}
+          <div className="mt-2 border-t border-line pt-2 text-sm text-mocha">
+            <div className="flex">
+              <Link to="/terms" className="flex min-h-11 items-center px-3">
+                이용약관
+              </Link>
+              <Link to="/privacy" className="flex min-h-11 items-center px-3 font-bold text-espresso">
+                개인정보 처리방침
+              </Link>
+            </div>
+            <p className="px-3 pb-2">음료를 고를 때 참고하는 서비스이며, 진단이나 치료를 대신하지 않습니다. 만든 팀 {SITE.team}</p>
+          </div>
         </nav>
       )}
     </header>

@@ -8,8 +8,9 @@ const styles = {
   quiet: "text-espresso underline decoration-line decoration-2 underline-offset-4 hover:decoration-espresso",
   danger: "bg-rust text-white hover:bg-espresso",
 };
+// 글꼴의 글자가 조금 위에 앉아서 위쪽을 띄워 가운데를 맞춘다
 const base =
-  "inline-flex min-h-12 items-center justify-center gap-2 rounded px-5 text-center font-bold press disabled:opacity-45";
+  "inline-flex min-h-12 pt-[3px] items-center justify-center gap-2 rounded px-5 text-center font-bold press disabled:opacity-45";
 
 type Variant = keyof typeof styles;
 

@@ -30,7 +30,8 @@ export function HomePage() {
         <QuickStart />
       </Banner>
 
-      <div className="mx-auto max-w-5xl px-5 sm:px-8">
+      {/* 휴대폰에서는 첫 화면만 보여 주고, 나머지는 메뉴에서 연다 */}
+      <div className="mx-auto hidden max-w-5xl px-8 md:block">
         <WithCatalog>
           {(catalog) => (
             <>
