@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { Link } from "react-router";
-import { Button } from "../../components/ui/Button";
+import { EmptyState } from "../../components/ui/EmptyState";
+import { Button, ButtonLink } from "../../components/ui/Button";
 import { DrinkIcon } from "../../components/ui/DrinkIcon";
 import type { Brand, Drink } from "../catalog/types";
 
@@ -72,16 +72,20 @@ export function DrinkPicker({
         ))}
       </ul>
       {found.length === 0 && (
-        <div className="mt-3" role="status">
-          <p>‘{query.trim()}’에 맞는 음료가 없어요. 지금은 {brands.length}개 카페의 음료 {drinks.length}개를 찾을 수 있어요.</p>
-          <div className="mt-2 flex flex-wrap items-center gap-x-5">
-            <Button variant="quiet" className="min-h-11! px-0!" onClick={() => setQuery("")}>
-              전체 음료 보기
-            </Button>
-            <Link to="/contact" className="inline-flex min-h-11 items-center underline underline-offset-4">
-              없는 음료 알려 주기
-            </Link>
-          </div>
+        <div className="mt-3">
+          <EmptyState
+            title={`‘${query.trim()}’에 맞는 음료가 없어요`}
+            actions={
+              <>
+                <Button onClick={() => setQuery("")}>전체 음료 보기</Button>
+                <ButtonLink to="/contact" variant="outline">
+                  없는 음료 알려 주기
+                </ButtonLink>
+              </>
+            }
+          >
+            지금은 {brands.length}개 카페의 음료 {drinks.length}개를 찾을 수 있어요.
+          </EmptyState>
         </div>
       )}
     </div>

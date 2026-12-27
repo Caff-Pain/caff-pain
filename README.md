@@ -32,22 +32,51 @@
 
 ![첫 화면에서 음료를 누르면 바로 시작합니다](docs/images/overview-3.png)
 
+## AI가 안 한 말
+
+![AI 답변 24개에 카페인 양, 당류, 알레르기 이야기는 한 번도 없었습니다](docs/images/answers.png)
+
+AI에게 카페를 물으면 어디가 맛있는지는 말해 줍니다. 두 번째 잔을 고를 때 필요한 말도 해 주는지, GenRank.com이 공개한 답변 원문을 읽고 세었습니다.
+
+| 답변에서 찾은 말 | 나온 답변 |
+| :--- | :--- |
+| 카페인이라는 말 | 24개 중 5개 |
+| 카페인 양(mg) | 24개 중 0개 |
+| 당류 | 24개 중 0개 |
+| 알레르기 | 24개 중 0개 |
+
+- **센 방법**: 2026.12.27 주에 커피를 물은 질문 4개([순위](https://www.genrank.com/ko-kr/q/cafes-best-general), [저가 커피](https://www.genrank.com/ko-kr/q/cafes-transactional-general), [프리미엄](https://www.genrank.com/ko-kr/q/cafes-best-general-2), [스페셜티](https://www.genrank.com/ko-kr/q/cafes-best-general-7))에 AI 6곳이 낸 답변 24개를 대상으로 했습니다. 찾은 낱말은 [`answers/service.py`](backend/app/answers/service.py)에 있습니다.
+- **AI마다 말하는 카페가 다릅니다.** 라떼 한 잔 뒤에 음료가 가장 많이 남는 카페는 스타벅스(57개 중 20개)인데, 최근 4주 ChatGPT 답변에는 스타벅스가 한 번도 나오지 않았습니다.
+
+| 물어본 AI | 다섯 카페 중 가장 많이 말한 곳 | 거기서 라떼 한 잔 뒤 남는 음료 |
+| :--- | :--- | :--- |
+| ChatGPT | 컴포즈커피(8번) | 4개 |
+| 네이버 AI 브리핑 | 컴포즈커피, 빽다방(13번) | 4개, 13개 |
+| Claude | 투썸플레이스(12번) | 11개 |
+| Gemini | 컴포즈커피(11번) | 4개 |
+| 구글 AI 개요 | 컴포즈커피, 투썸플레이스(10번) | 4개, 11개 |
+| 네이버 AI탭 | 투썸플레이스, 메가MGC커피(6번) | 11개, 4개 |
+
+- **내가 쓰는 AI로 보기**: ChatGPT, 네이버, Claude처럼 평소 쓰는 AI를 고르면, 그 AI가 자주 말한 카페를 따라갔을 때 두 번째 잔이 몇 개 남는지 보여 줍니다.
+- **보기**: [AI가 안 한 말](https://caff-pain.vercel.app/answers). 화면의 숫자는 매주 새 답변으로 다시 셉니다.
+
 ## 한 잔이 지운 메뉴
 
-![스타벅스 카페 라떼를 마시면 45개 중 15개, 메가MGC커피 카페라떼를 마시면 4개가 남습니다](docs/images/after-cup.png)
+![스타벅스 카페 라떼를 마시면 57개 중 20개, 메가MGC커피 카페라떼를 마시면 4개가 남습니다](docs/images/after-cup.png)
 
-메뉴판에서 마신 음료를 누르면, 그 한 잔 때문에 하루 목표를 넘게 된 음료에 줄이 그어집니다. GenRank.com의 AI 언급 수와 네 카페의 공식 수치를 함께 놓고 찾은 결과입니다.
+메뉴판에서 마신 음료를 누르면, 그 한 잔 때문에 하루 목표를 넘게 된 음료에 줄이 그어집니다. GenRank.com의 AI 언급 수와 다섯 카페의 공식 수치를 함께 놓고 찾은 결과입니다.
 
 | 따뜻한 카페라떼 한 잔 | 언급한 AI | 카페인 | 당류 | 컵 | 더 마실 수 있는 음료 |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| 컴포즈커피 | 6곳 중 6곳 | 247.8 mg | 13.5 g | 591 mL | 45개 중 4개 |
-| 메가MGC커피 | 6곳 중 6곳 | 236 mg | 13.8 g | 591 mL | 45개 중 4개 |
-| 빽다방 | 6곳 중 6곳 | 152 mg | 9 g | 510 mL | 45개 중 10개 |
-| 스타벅스 | 6곳 중 5곳 | 75 mg | 16 g | 355 mL | 45개 중 15개 |
+| 컴포즈커피 | 6곳 중 6곳 | 247.8 mg | 13.5 g | 591 mL | 57개 중 4개 |
+| 메가MGC커피 | 6곳 중 6곳 | 236 mg | 13.8 g | 591 mL | 57개 중 4개 |
+| 투썸플레이스 | 6곳 중 6곳 | 186 mg | 12 g | 355 mL | 57개 중 11개 |
+| 빽다방 | 6곳 중 6곳 | 152 mg | 9 g | 510 mL | 57개 중 13개 |
+| 스타벅스 | 6곳 중 5곳 | 75 mg | 16 g | 355 mL | 57개 중 20개 |
 
 - **AI가 많이 언급한 카페가 두 번째 잔을 고르기 쉬운 카페는 아닙니다.** 한 잔만으로 하루 목표를 넘는 음료는 메가MGC커피가 11개 중 7개, 스타벅스가 11개 중 0개입니다.
-- **계산 기준**: 하루 목표를 당류 50 g, 카페인 200 mg으로 정한 예시입니다. 화면에서 카페인 목표를 100~400 mg으로 바꿔 볼 수 있습니다. 카페마다 컵 크기가 다르고, 메뉴 전체가 아니라 옮겨 적은 45개로 계산했습니다. 수치를 공개하지 않은 음료 4개는 남은 음료로 세지 않습니다.
-- **기준일**: GenRank.com 2026.12.06~2026.12.27 주 측정, 음료 수치 2026.12.27 확인. 화면의 숫자는 새 자료를 받으면 다시 계산합니다.
+- **계산 기준**: 하루 목표를 당류 50 g, 카페인 200 mg으로 정한 예시입니다. 화면에서 카페인 목표를 100~400 mg으로 바꿔 볼 수 있습니다. 카페마다 컵 크기가 다르고, 메뉴 전체가 아니라 옮겨 적은 57개로 계산했습니다. 수치를 공개하지 않은 음료 4개는 남은 음료로 세지 않습니다.
+- **기준일**: GenRank.com 2026.12.06~2026.12.27 주 측정, 음료 수치 2026.12.27~28 확인. 화면의 숫자는 새 자료를 받으면 다시 계산합니다.
 - **보기**: [메뉴판](https://caff-pain.vercel.app/after) / [메가MGC커피 카페라떼 한 잔을 마시면](https://caff-pain.vercel.app/after/mega-04) / 계산 코드 [`after.ts`](frontend/src/features/after/after.ts)
 
 **누가 쓰나요?** 하루에 카페 음료를 두 잔 이상 마시는 사람, 그리고 당류, 카페인, 알레르기 성분을 살펴야 하는 사람입니다.
@@ -70,15 +99,17 @@
 
 | 쓴 API 경로 | 쓰는 값 | 쓰는 곳 | 코드 |
 | :--- | :--- | :--- | :--- |
-| `GET https://www.genrank.com/api/v2/categories/places-cafes/matrix?language=ko&limit=50` | 카페 이름, 카페마다 언급한 AI 수, 측정 주 | 추천 순서, 여섯 조건 중 `AI 추천`, 한 잔이 지운 메뉴, 카페별 비교, 지난번과 달라진 카페 | [`backend/app/brands`](backend/app/brands) |
+| `GET https://www.genrank.com/api/v2/categories/places-cafes/matrix?language=ko&limit=50` | 카페 이름, AI마다 언급한 횟수, 측정 주 | 추천 순서, 여섯 조건 중 `AI 추천`, 한 잔이 지운 메뉴, 카페별 비교, 내가 쓰는 AI, 지난번과 달라진 카페 | [`backend/app/brands`](backend/app/brands) |
+| `GET https://www.genrank.com/api/v2/categories/places-cafes/questions?language=ko` | 카페를 물은 질문 | 커피를 물은 질문 고르기 | [`backend/app/answers`](backend/app/answers) |
+| `GET https://www.genrank.com/api/v2/questions/results?slugs=...&language=ko` | AI 6곳의 답변 원문 | AI가 안 한 말 | [`backend/app/answers`](backend/app/answers) |
 
 - **그대로 보여 주지 않고 비교합니다.** AI가 많이 추천한 카페와, 지금 나에게 맞는 음료가 많은 카페가 어떻게 다른지 보여 줍니다.
 - **측정 주와 원본을 함께 보여 줍니다.** 추천 화면에 측정 기간을 적고, 카페마다 GenRank.com의 해당 페이지로 연결합니다.
-- **저장하고 새 주로 바꿉니다.** 응답을 한 시간 동안 저장해 쓰고, 그 뒤에는 다시 받습니다. 매일 오전 6시 17분에는 화면을 다시 빌드해 HTML에도 새 측정 주를 반영합니다.
+- **저장하고 새 주로 바꿉니다.** 언급 수는 한 시간, 답변 원문은 하루 동안 저장해 쓰고 그 뒤에는 다시 받습니다. 매일 오전 6시 17분에는 화면을 다시 빌드해 HTML에도 새 측정 주를 반영합니다.
 - **연결되지 않아도 멈추지 않습니다.** 마지막으로 받은 결과를 쓰고 1분 뒤 다시 시도합니다.
 - **키를 숨깁니다.** API 키는 백엔드의 환경 변수에만 있고, 브라우저나 저장소에는 없습니다.
 
-**음료 자료**는 컴포즈커피, 메가MGC커피, 빽다방, 스타벅스의 공식 메뉴 페이지에서 45개를 직접 옮겼습니다. 음료마다 확인한 날짜와 원본 주소를 [`drinks.json`](backend/app/catalog/drinks.json)에 적었습니다. 카페가 공개하지 않은 값은 0이 아니라 `null`로 두고, 확인한 지 14일이 지난 수치는 맞는 조건으로 세지 않습니다.
+**음료 자료**는 컴포즈커피, 투썸플레이스, 메가MGC커피, 빽다방, 스타벅스의 공식 자료에서 57개를 직접 옮겼습니다. 음료마다 확인한 날짜와 원본 주소를 [`drinks.json`](backend/app/catalog/drinks.json)에 적었습니다. 카페가 공개하지 않은 값은 0이 아니라 `null`로 두고, 확인한 지 14일이 지난 수치는 맞는 조건으로 세지 않습니다.
 
 # 3. 실행 방법
 
@@ -147,13 +178,14 @@ http://localhost:5173 을 엽니다. 더 자세한 내용은 [백엔드 안내](
 | 기능 | 내용 |
 | :--- | :--- |
 | 아까 마신 음료 반영 | 오늘 마신 음료의 당류와 카페인을 하루 목표에서 뺍니다 |
+| AI가 안 한 말 | AI 답변 원문에서 카페인, 당류, 알레르기를 말한 답변을 세고, 내가 쓰는 AI로 비교합니다 |
 | 한 잔이 지운 메뉴 | 첫 잔을 누르면 못 마시게 된 음료를 지웁니다. 음료마다 공유할 수 있는 주소가 있습니다 |
 | 여섯 조건 추천 | 맞는 조건이 많은 순서로 보여 주고, 안 맞는 까닭을 함께 적습니다 |
 | 알레르기 거르기 | 피할 성분이 들어 있거나, 섞일 수 있거나, 정보가 없는 음료를 뺍니다 |
 | 카페 비교 | AI가 언급한 수와 지금 맞는 음료 수를 나란히 보여 줍니다 |
 | 주문할 때 보여 주기 | 음료, 온도, 크기와 피할 성분을 큰 글자로 보여 줍니다 |
 | 지난 7일 기록 | 날마다 마신 당류와 카페인을 하루 목표와 비교합니다. 서버로 보내지 않고 이 기기에만 저장합니다 |
-| 카페별, 조건별 페이지 | 카페 4곳과 `우유가 표시되지 않은 음료` 같은 조건마다 따로 주소가 있습니다 |
+| 카페별, 조건별 페이지 | 카페 5곳과 `우유가 표시되지 않은 음료` 같은 조건마다 따로 주소가 있습니다 |
 | 카카오 로그인 | 내 목표와 취향을 저장합니다. 건강 정보는 따로 동의한 사람만 암호화해 저장합니다 |
 | 회원 탈퇴 | 저장된 정보를 모두 지우고 카카오 연결을 끊습니다 |
 
@@ -161,7 +193,7 @@ http://localhost:5173 을 엽니다. 더 자세한 내용은 [백엔드 안내](
 
 | 분류 | 엔드포인트 | 설명 |
 | :--- | :--- | :--- |
-| Catalog | `GET /catalog` | AI 추천 카페와 음료 자료 조회 |
+| Catalog | `GET /catalog` | AI 추천 카페, 음료 자료, AI 답변 검사 결과 조회 |
 | Brands | `GET /brands` | GenRank.com의 AI 추천 카페 목록 조회 |
 | Auth | `GET /auth/kakao/login` | 카카오 로그인 시작 |
 | Auth | `GET /auth/kakao/callback` | 카카오에서 돌아와 일회용 코드 발급 |
@@ -181,7 +213,8 @@ http://localhost:5173 을 엽니다. 더 자세한 내용은 [백엔드 안내](
 | 저장된 자료도 없음 | 오류 문구와 `다시 시도` 버튼을 보여 줍니다 | [`CatalogContext.tsx`](frontend/src/features/catalog/CatalogContext.tsx) |
 | 응답이 4초 넘게 걸림 | 오래 걸리고 있다고 알리고, 저장해 둔 자료가 있으면 먼저 보여 줍니다 | [`CatalogContext.tsx`](frontend/src/features/catalog/CatalogContext.tsx) |
 | GenRank.com 결과가 비었음 | 보여 드릴 카페가 없다고 알리고 `다시 확인` 버튼을 보여 줍니다 | [`CatalogContext.tsx`](frontend/src/features/catalog/CatalogContext.tsx) |
-| 찾는 음료가 없음 | 전체 음료로 돌아가거나 없는 음료를 알려 줄 수 있습니다 | [`DrinkPicker.tsx`](frontend/src/features/recommend/DrinkPicker.tsx) |
+| AI 답변을 받지 못함 | 아직 받지 못했다고 알리고, 음료 추천은 그대로 쓸 수 있습니다 | [`AnswersPage.tsx`](frontend/src/features/answers/AnswersPage.tsx) |
+| 찾는 음료가 없음 | 전체 음료로 돌아가거나 없는 음료를 알려 줄 수 있습니다 | [`DrinkSearch.tsx`](frontend/src/features/catalog/DrinkSearch.tsx) |
 | 추천할 음료가 없음 | 까닭을 알리고 카페별 음료나 설정으로 연결합니다 | [`NoResult.tsx`](frontend/src/features/recommend/NoResult.tsx) |
 | GenRank.com API 오류 | 백엔드가 마지막으로 받은 결과를 쓰고 1분 뒤 다시 시도합니다 | [`service.py`](backend/app/brands/service.py) |
 
@@ -297,6 +330,7 @@ erDiagram
 │       └── refresh.yml         매일 화면 다시 빌드
 ├── backend
 │   ├── app
+│   │   ├── answers             AI 답변에서 낱말 세기
 │   │   ├── auth                카카오 로그인, 토큰
 │   │   ├── brands              GenRank.com API 연결
 │   │   │   ├── genrank.py
@@ -325,6 +359,7 @@ erDiagram
 │       ├── components          공통 화면 조각
 │       ├── features
 │       │   ├── after           한 잔이 지운 메뉴
+│       │   ├── answers         AI가 안 한 말
 │       │   ├── auth            로그인, 회원가입
 │       │   ├── catalog         카페별, 조건별 음료
 │       │   ├── profile         설정, 건강 정보, 탈퇴

@@ -3,6 +3,7 @@ import { Banner } from "../../components/ui/Banner";
 import { Notice } from "../../components/ui/Notice";
 import { SITE } from "../../lib/site";
 import { usePageTitle } from "../../lib/usePageTitle";
+import { AnswerTeaser } from "../answers/AnswerTeaser";
 import { AfterCup, AfterNote } from "../after/AfterCup";
 import { countLeft, DAY_GOAL, lattes } from "../after/after";
 import { WithCatalog } from "../catalog/CatalogContext";
@@ -43,6 +44,7 @@ export function HomePage() {
         <WithCatalog>
           {(catalog) => (
             <>
+              <AnswerTeaser catalog={catalog} />
               <ErasedMenu catalog={catalog} />
               <section className="border-t border-espresso py-14 md:py-20">
                 <h2 className="text-3xl leading-tight font-extrabold tracking-tight sm:text-4xl">같은 사람인데, 순서가 바뀌어요</h2>

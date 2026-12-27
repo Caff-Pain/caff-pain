@@ -3,6 +3,7 @@ import { Page } from "../../components/layout/Page";
 import { ButtonLink } from "../../components/ui/Button";
 import { NotFoundPage } from "../site/InfoPages";
 import { WithCatalog } from "./CatalogContext";
+import { DrinkSearch } from "./DrinkSearch";
 import { DrinkList } from "./DrinkList";
 import { GenRankSource, Mentions } from "./GenRankLink";
 import { PICKS } from "./picks";
@@ -15,7 +16,8 @@ export function BrandsPage() {
       <WithCatalog>
         {(catalog) => (
           <>
-            <ul className="-mt-8">
+            <DrinkSearch catalog={catalog} />
+            <ul className="border-t border-line">
               {catalog.brands.map((b) => {
                 const own = catalog.drinks.filter((d) => d.brandId === b.id);
                 return (
