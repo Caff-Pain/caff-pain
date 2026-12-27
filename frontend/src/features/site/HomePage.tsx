@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import { Banner } from "../../components/ui/Banner";
 import { Notice } from "../../components/ui/Notice";
-import { SITE } from "../../lib/site";
 import { usePageTitle } from "../../lib/usePageTitle";
 import { AnswerTeaser } from "../answers/AnswerTeaser";
 import { AfterCup, AfterNote } from "../after/AfterCup";
@@ -28,15 +27,6 @@ export function HomePage() {
         </div>
       )}
       <Banner>
-        <h1 className="text-4xl leading-tight font-extrabold tracking-tight sm:text-6xl">{SITE.service}</h1>
-        <p className="mt-4 text-xl leading-snug font-bold sm:text-2xl">
-          아까 마신 음료까지 세어서
-          <br />
-          다음 한 잔을 골라 드려요
-        </p>
-        <p className="mt-3 max-w-xl">
-          카페에서 두 번째 잔을 고를 때, AI가 추천한 카페의 음료를 남은 당류와 카페인, 피할 성분으로 걸러요.
-        </p>
         <QuickStart />
       </Banner>
 

@@ -15,8 +15,10 @@ const COLORS: [string, string][] = [
 ];
 const COFFEE = "#4a2617";
 
+export const drinkColor = (name: string) => COLORS.find(([word]) => name.includes(word))?.[1] ?? COFFEE;
+
 export function DrinkIcon({ name, temp, className }: { name: string; temp: "hot" | "ice"; className?: string }) {
-  const color = COLORS.find(([word]) => name.includes(word))?.[1] ?? COFFEE;
+  const color = drinkColor(name);
   if (temp === "ice") {
     return (
       <svg viewBox="0 0 48 56" className={className} aria-hidden="true">

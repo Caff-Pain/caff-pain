@@ -51,6 +51,12 @@ export function publicPages({ brands, drinks, answers }: Catalog): PageMeta[] {
       image: og("answers"),
     },
     {
+      path: "/cup",
+      title: withSite("휴대폰 화면이 오늘의 컵"),
+      description: "아까 마신 음료를 부으면 휴대폰 화면이 컵처럼 차올라요. 다음 잔을 부어 하루 목표를 넘는지 보고, 휴대폰을 기울여 보세요.",
+      image: og("cup"),
+    },
+    {
       path: "/after",
       title: withSite("한 잔이 지운 메뉴"),
       description: `아까 마신 음료를 누르면, 하루 목표를 넘게 되는 음료를 ${names} 메뉴판에서 지워요.`,

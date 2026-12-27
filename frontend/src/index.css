@@ -46,6 +46,31 @@
   }
 }
 
+/* 컵에서 넘친 음료. 위에서부터 흘러내린다 */
+@utility spill {
+  stroke-dasharray: 1;
+  transition:
+    stroke-dashoffset 700ms var(--ease-in-out),
+    opacity 120ms ease;
+}
+@utility spill-top {
+  opacity: 0;
+  transition: opacity 200ms ease;
+  &[data-on="true"] {
+    opacity: 1;
+    transition-delay: 300ms;
+  }
+}
+@utility spill-floor {
+  transform: scaleX(0);
+  transform-origin: 120px 268px;
+  transition: transform 500ms var(--ease-out);
+  &[data-on="true"] {
+    transform: none;
+    transition-delay: 800ms;
+  }
+}
+
 /* 누르면 살짝 들어가는 버튼 */
 @utility press {
   transition:
