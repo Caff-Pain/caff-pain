@@ -2,6 +2,8 @@ from datetime import date
 from typing import Literal
 from pydantic import BaseModel
 from app.profile.schemas import Allergen
+from app.answers.schemas import AnswerCheck
+from app.brands.schemas import Ai
 
 
 # 음료. 브랜드가 공개하지 않은 값은 null
@@ -26,6 +28,7 @@ class CatalogBrand(BaseModel):
     id: str
     name: str
     ai_mentions: int
+    mentions: dict[str, int]
     url: str | None
 
 
@@ -35,5 +38,8 @@ class Catalog(BaseModel):
     from_week: str
     to_week: str
     ai_total: int
+    ais: list[Ai]
     brands: list[CatalogBrand]
     drinks: list[Drink]
+    # 답변을 받지 못했으면 null
+    answers: AnswerCheck | None
