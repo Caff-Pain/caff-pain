@@ -21,6 +21,9 @@ import { useTilt } from "./useTilt";
 // 하루 목표를 나타내는 선의 높이. 위쪽은 넘쳤을 때 차오르는 자리다
 const LINE = 0.6;
 
+// 휴대폰에서는 두 버튼이 한 줄을 똑같이 나눠 쓴다
+const HALF = "flex-1 px-1! whitespace-nowrap sm:flex-none sm:px-5!";
+
 // 화면 전체가 오늘의 컵이 된다. /cup은 오늘 내 기록, /cup?d=음료,음료는 공유한 컵
 export function CupPage() {
   usePageTitle("오늘의 컵");
@@ -93,10 +96,10 @@ function BigCup({ catalog }: { catalog: Catalog }) {
             ) : (
               <div>
                 <p className="mb-2 font-bold">아까 마신 음료를 부어 보세요</p>
-                <ul className="flex flex-wrap gap-2">
+                <ul className="grid grid-cols-2 gap-2 sm:grid-cols-4">
                   {find(START_DRINKS).map((d) => (
                     <li key={d.id}>
-                      <Button variant="outline" className="min-h-11! px-3!" onClick={() => setIds([d.id])}>
+                      <Button variant="outline" className="h-full w-full px-2! leading-snug" onClick={() => setIds([d.id])}>
                         {d.name}
                       </Button>
                     </li>
@@ -107,14 +110,14 @@ function BigCup({ catalog }: { catalog: Catalog }) {
             {had.length > 0 && (
               <div className="mt-4 flex flex-wrap items-center gap-3">
                 {(shared || cupIds.join() !== saved.join()) && (
-                  <Button variant="accent" onClick={record}>
+                  <Button variant="accent" className="w-full sm:w-auto" onClick={record}>
                     {next ? "이것도 마셨어요" : "이걸 마셨어요"}
                   </Button>
                 )}
-                <Button variant="outline" onClick={() => start()}>
+                <Button variant="outline" className={HALF} onClick={() => start()}>
                   맞는 다음 잔 찾기
                 </Button>
-                <ShareButton path={`/cup?d=${cupIds.join(",")}`} text={`내 컵이 하루 목표의 ${Math.round(after.ratio * 100)}%까지 찼어요.`} />
+                <ShareButton className={HALF} path={`/cup?d=${cupIds.join(",")}`} text={`내 컵이 하루 목표의 ${Math.round(after.ratio * 100)}%까지 찼어요.`} />
               </div>
             )}
             <p role="status" className="mt-2 font-bold empty:hidden">
