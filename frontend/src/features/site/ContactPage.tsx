@@ -12,12 +12,15 @@ const field =
 export function ContactPage() {
   const [topic, setTopic] = useState(TOPICS[0]);
   const [body, setBody] = useState("");
-  const [state, setState] = useState<"edit" | "empty" | "ready" | "copied" | "blocked">("edit");
+  const [state, setState] = useState<"edit" | "empty" | "opened" | "copied" | "blocked">("edit");
   const text = `[${topic}]\n${body.trim()}`;
 
   const submit = (e: FormEvent) => {
     e.preventDefault();
-    setState(body.trim() ? "ready" : "empty");
+    if (!body.trim()) return setState("empty");
+    const subject = encodeURIComponent(`[${SITE.service}] ${topic}`);
+    window.location.href = `mailto:${SITE.contactEmail}?subject=${subject}&body=${encodeURIComponent(body.trim())}`;
+    setState("opened");
   };
   const copy = async () => {
     try {
@@ -49,7 +52,7 @@ export function ContactPage() {
             <textarea
               id="message"
               rows={8}
-              maxLength={2000}
+              maxLength={1000}
               value={body}
               aria-describedby="message-hint"
               onChange={(e) => {
@@ -67,29 +70,17 @@ export function ContactPage() {
               내용을 입력해 주세요.
             </Notice>
           )}
-          {(state === "ready" || state === "copied" || state === "blocked") && (
+          {(state === "opened" || state === "copied" || state === "blocked") && (
             <Notice role="status">
-              <p className="font-bold">아직 보내지 않았어요.</p>
-              <p className="mt-1">
-                {SITE.contactEmail ? (
-                  <>
-                    문의 접수 기능을 준비하고 있어요. 내용을 복사해{" "}
-                    <a href={`mailto:${SITE.contactEmail}`} className="font-bold underline underline-offset-4">
-                      {SITE.contactEmail}
-                    </a>
-                    로 보내 주세요.
-                  </>
-                ) : (
-                  "문의 접수 기능과 메일 주소를 준비하고 있어요. 내용을 복사해 두었다가 열린 뒤에 보내 주세요."
-                )}
-              </p>
+              <p className="font-bold">메일 앱에서 보내기를 눌러야 문의가 접수돼요.</p>
+              <p className="mt-1">메일 앱이 열리지 않으면 내용을 복사해 {SITE.contactEmail}으로 보내 주세요.</p>
               <Button variant="outline" className="mt-3" onClick={copy}>
                 {state === "copied" ? "복사했어요" : "내용 복사"}
               </Button>
               {state === "blocked" && <p className="mt-2">복사하지 못했어요. 위 내용을 직접 선택해 복사해 주세요.</p>}
             </Notice>
           )}
-          <Button type="submit">문의 보내기</Button>
+          <Button type="submit">메일로 문의하기</Button>
         </form>
         <aside className="self-start bg-butter p-6">
           <h2 className="font-bold">먼저 확인해 보세요</h2>
@@ -101,7 +92,11 @@ export function ContactPage() {
             에 답이 있어요.
           </p>
           <h2 className="mt-6 font-bold">메일</h2>
-          <p className="mt-2">{SITE.contactEmail || "준비 중이에요"}</p>
+          <p className="mt-2">
+            <a href={`mailto:${SITE.contactEmail}`} className="font-bold break-all underline underline-offset-4">
+              {SITE.contactEmail}
+            </a>
+          </p>
         </aside>
       </div>
     </Page>
