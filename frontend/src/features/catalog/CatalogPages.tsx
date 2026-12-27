@@ -15,19 +15,36 @@ export function BrandsPage() {
       <WithCatalog>
         {(catalog) => (
           <>
-            <ul className="border-t border-line">
-              {catalog.brands.map((b) => (
-                <li key={b.id} className="flex flex-wrap items-baseline justify-between gap-x-6 border-b border-line py-5">
-                  <h2 className="text-xl font-bold">
-                    <Link to={`/brands/${b.id}`} className="underline underline-offset-4">
-                      {b.name}
-                    </Link>
-                  </h2>
-                  <p className="text-mocha">
-                    <Mentions brand={b} catalog={catalog} />, 음료 {catalog.drinks.filter((d) => d.brandId === b.id).length}개
-                  </p>
-                </li>
-              ))}
+            <ul className="-mt-8">
+              {catalog.brands.map((b) => {
+                const own = catalog.drinks.filter((d) => d.brandId === b.id);
+                return (
+                  <li key={b.id} className="grid gap-x-10 gap-y-4 border-b border-line py-6 md:grid-cols-[1fr_1.4fr] md:items-center">
+                    <div>
+                      <h2 className="text-2xl font-bold">
+                        <Link to={`/brands/${b.id}`} className="underline underline-offset-4">
+                          {b.name}
+                        </Link>
+                      </h2>
+                      <div className="mt-2 flex flex-wrap items-center gap-x-3 text-mocha">
+                        <Dots on={b.aiMentions} total={catalog.aiTotal} />
+                        <Mentions brand={b} catalog={catalog} />
+                      </div>
+                    </div>
+                    <dl className="grid grid-cols-3 gap-3">
+                      {PICKS.map((p) => (
+                        <div key={p.id} className="flex flex-col justify-between gap-1">
+                          <dt className="text-sm text-mocha">{p.short}</dt>
+                          <dd className="tabular-nums">
+                            <strong className="text-2xl">{own.filter(p.match).length}</strong>
+                            <span className="text-mocha">/{own.length}개</span>
+                          </dd>
+                        </div>
+                      ))}
+                    </dl>
+                  </li>
+                );
+              })}
             </ul>
             <div className="mt-4">
               <GenRankSource catalog={catalog} />
@@ -99,6 +116,17 @@ export function PickPage() {
         }}
       </WithCatalog>
     </Page>
+  );
+}
+
+// 이 카페를 언급한 AI 수를 점으로 보여 준다
+function Dots({ on, total }: { on: number; total: number }) {
+  return (
+    <span className="flex gap-1" aria-hidden="true">
+      {Array.from({ length: total }, (_, i) => (
+        <span key={i} className={`size-3 rounded-full ${i < on ? "bg-tangerine" : "bg-line"}`} />
+      ))}
+    </span>
   );
 }
 
