@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import { Route, Routes, useLocation } from "react-router";
 import { Footer } from "./components/layout/Footer";
 import { Header } from "./components/layout/Header";
+import { AfterPage } from "./features/after/AfterPage";
 import { AuthProvider } from "./features/auth/AuthContext";
 import { CallbackPage } from "./features/auth/CallbackPage";
 import { LoginPage } from "./features/auth/LoginPage";
@@ -19,10 +20,10 @@ import { PrivacyPage, TermsPage } from "./features/site/LegalPages";
 
 // catalog는 미리 만든 HTML에 들어 있는 음료 자료. 없으면 화면을 연 뒤에 불러온다
 export function App({ catalog }: { catalog: Catalog | null }) {
-  const { pathname } = useLocation();
+  const { pathname, state } = useLocation();
   useEffect(() => {
-    window.scrollTo(0, 0);
-  }, [pathname]);
+    if (!(state as { keepScroll?: boolean } | null)?.keepScroll) window.scrollTo(0, 0);
+  }, [pathname, state]);
 
   return (
     <AuthProvider>
@@ -40,6 +41,8 @@ export function App({ catalog }: { catalog: Catalog | null }) {
           <Route path="/brands" element={<BrandsPage />} />
           <Route path="/brands/:id" element={<BrandPage />} />
           <Route path="/picks/:id" element={<PickPage />} />
+          <Route path="/after" element={<AfterPage />} />
+          <Route path="/after/:id" element={<AfterPage />} />
           <Route path="/about" element={<AboutPage />} />
           <Route path="/criteria" element={<CriteriaPage />} />
           <Route path="/faq" element={<FaqPage />} />

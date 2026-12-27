@@ -37,6 +37,15 @@
   }
 }
 
+/* 메뉴판에서 지워진 음료에 왼쪽부터 긋는 줄 */
+@utility strike {
+  background: linear-gradient(var(--color-tangerine) 0 0) 0 55% / 0 2px no-repeat;
+  transition: background-size 240ms var(--ease-out);
+  &[data-on="true"] {
+    background-size: 100% 2px;
+  }
+}
+
 /* 누르면 살짝 들어가는 버튼 */
 @utility press {
   transition:
