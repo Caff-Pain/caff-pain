@@ -1,6 +1,7 @@
 import { createContext, type ReactNode, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import * as api from "../../api/account";
 import { ApiError } from "../../api/client";
+import { clearSeen } from "../catalog/lastSeen";
 import type { Account } from "../profile/types";
 import { clearDay } from "../recommend/dayLog";
 import { endGuest, GUEST, isGuest, rememberGuest } from "./guest";
@@ -88,11 +89,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         api.signOut();
         endGuest();
         clearDay();
+        clearSeen();
         window.location.assign("/");
       },
       withdraw: async (next) => {
         await api.withdraw();
         clearDay();
+        clearSeen();
         window.location.assign(next);
       },
     }),
