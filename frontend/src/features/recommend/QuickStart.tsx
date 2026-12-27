@@ -11,6 +11,8 @@ import { DrinkTile } from "../cup/DrinkTile";
 import { fill, nextPours } from "../cup/fill";
 import { Glass } from "../cup/Glass";
 import { NextPours } from "../cup/NextPours";
+import { Steps } from "../cup/Steps";
+import { useSteps } from "../cup/useSteps";
 import { recentDrinks } from "./dayLog";
 import { useStart } from "./useStart";
 
@@ -50,13 +52,15 @@ function Pouring({ catalog, title, onStart }: { catalog: Catalog; title: React.R
   const [had, setHad] = useState<Drink | null>(null);
   const [next, setNext] = useState<Drink | null>(null);
 
+  const { step, go, advance, showCup, nextRef, cupRef } = useSteps();
+
   const before = fill(had ? [had] : [], DAY_GOAL);
   const after = next && had ? fill([had, next], DAY_GOAL) : before;
   const [big, small] = had ? say(after) : ["아까 뭐", "마셨어요?"];
   return (
     <div className="grid flex-1 grid-cols-[1fr_auto] grid-rows-[auto_minmax(8.5rem,1fr)_auto] gap-x-3 gap-y-3 md:grid-cols-[1fr_22rem] md:grid-rows-[auto_auto_auto] md:gap-x-16 md:gap-y-8">
       <div className="col-span-2 md:col-span-1">{title}</div>
-      <div className="self-center">
+      <div ref={cupRef} className="scroll-mt-20 self-center">
         <p className="text-[clamp(1.15rem,6vw,1.9rem)] leading-[1.2] font-extrabold tracking-tight whitespace-nowrap tabular-nums md:text-4xl">
           <span className="block">{big}</span>
           <span className="block">{small}</span>
@@ -68,44 +72,45 @@ function Pouring({ catalog, title, onStart }: { catalog: Catalog; title: React.R
       </div>
       <div className="col-span-2 md:col-span-1">
         <CupStatus fill={after} />
-        {had ? (
-          <>
-            <h2 className="mb-1.5 font-bold">{had.name}에 한 잔 더 부으면?</h2>
-            <NextPours catalog={catalog} pours={nextPours(catalog, [had], DAY_GOAL)} next={next} onPour={setNext} />
-          </>
-        ) : (
-          <ul className="grid grid-cols-2 gap-2">
-            {choices.map((d) => (
-              <li key={d.id}>
-                <DrinkTile
-                  className="h-full"
-                  drink={d}
-                  note={`${brands.find((b) => b.id === d.brandId)?.name}${recent.includes(d.id) ? ", 최근" : ""}`}
-                  onClick={() => setHad(d)}
-                />
-              </li>
-            ))}
-          </ul>
-        )}
-        <div className="mt-3 grid grid-cols-2 gap-2">
-          {had && (
-            <Button className="col-span-2" onClick={() => onStart(had.id)}>
-              나에게 맞는 다음 잔 보기
-            </Button>
+        <Steps step={step} had={had?.name ?? null} next={next?.name ?? null} onStep={go} nextRef={nextRef} />
+        <div key={step} className={had ? "animate-rise" : ""}>
+          {had && step === "next" ? (
+            <NextPours
+              catalog={catalog}
+              pours={nextPours(catalog, [had], DAY_GOAL)}
+              next={next}
+              onPour={(d) => {
+                setNext(d);
+                showCup();
+              }}
+            />
+          ) : (
+            <ul className="grid grid-cols-2 gap-2">
+              {choices.map((d) => (
+                <li key={d.id}>
+                  <DrinkTile
+                    className="h-full"
+                    drink={d}
+                    note={`${brands.find((b) => b.id === d.brandId)?.name}${recent.includes(d.id) ? ", 최근" : ""}`}
+                    on={d.id === had?.id}
+                    onClick={() => {
+                      setHad(d);
+                      setNext(null);
+                      advance();
+                    }}
+                  />
+                </li>
+              ))}
+            </ul>
           )}
+        </div>
+        <div className="mt-3 grid grid-cols-2 gap-2">
           <ButtonLink to={had ? `/cup?d=${had.id}` : "/cup"} variant="outline" className="px-1!">
             화면을 컵으로 쓰기
           </ButtonLink>
           {had ? (
-            <Button
-              variant="outline"
-              className="px-1!"
-              onClick={() => {
-                setHad(null);
-                setNext(null);
-              }}
-            >
-              처음부터 다시
+            <Button className="px-1!" onClick={() => onStart(had.id)}>
+              맞는 다음 잔 찾기
             </Button>
           ) : (
             <Button variant="outline" className="px-1!" onClick={() => onStart()}>
@@ -114,7 +119,7 @@ function Pouring({ catalog, title, onStart }: { catalog: Catalog; title: React.R
           )}
         </div>
         <div className="mt-3 [&_*]:text-espresso [&_p]:text-[.8125rem]">
-          {!had && !!answers?.ais.length && (
+          {!!answers?.ais.length && (
             <p className="md:hidden">
               <Link to="/answers" className="font-bold underline underline-offset-4">
                 AI 답변 {totalAnswers(answers)}개 중 카페인 양을 말한 답변은 {found(answers, "caffeineAmount")}개

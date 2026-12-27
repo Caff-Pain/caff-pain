@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { Link } from "react-router";
 import { Button, ButtonLink } from "../../components/ui/Button";
 import { RadioGroup } from "../../components/ui/Choice";
@@ -15,7 +15,7 @@ import { useChanges } from "../catalog/lastSeen";
 import { GenRankSource } from "../catalog/GenRankLink";
 import type { Brand, Catalog, Drink } from "../catalog/types";
 import { BrandFit } from "./BrandFit";
-import { JustDrank } from "./JustDrank";
+import { isWide, JustDrank } from "./JustDrank";
 import { NoResult } from "./NoResult";
 import { recentDrinks, useDay } from "./dayLog";
 import { WeekLog } from "./WeekLog";
@@ -67,9 +67,20 @@ function Recommend({ account, catalog }: { account: Account; catalog: Catalog })
   const [top, ...rest] = results;
   // 반영하기 전에 맨 위에 있던 음료. 무엇이 달라졌는지 견줘 본다
   const before = applied && ai[0]?.drink.id !== top?.drink.id ? ai[0] : undefined;
+  // 휴대폰에서는 음료를 고르면 선택창을 접고 결과로 간다. 넓은 화면에서는 열어 둔다
+  const [picking, setPicking] = useState(() => isWide() || !consumed.length);
+  const pickerBox = useRef<HTMLDetailsElement>(null);
   const add = (d: Drink) => {
     setConsumed([...consumed, d]);
-    setJustDrank(null);
+    setJustDrank(d);
+    if (!isWide()) setPicking(false);
+  };
+  const addMore = () => {
+    setPicking(true);
+    requestAnimationFrame(() => {
+      pickerBox.current?.scrollIntoView({ block: "start", behavior: "smooth" });
+      pickerBox.current?.querySelector("input")?.focus({ preventScroll: true });
+    });
   };
   const picker = <DrinkPicker brands={brands} drinks={drinks} recent={recent} onPick={add} />;
   const watchesSugar = profile.health.diabetes !== "none" && profile.health.diabetes !== "no_answer";
@@ -99,7 +110,7 @@ function Recommend({ account, catalog }: { account: Account; catalog: Catalog })
       </div>
 
       <div className="mt-8 grid items-start gap-10 lg:grid-cols-[20rem_1fr]">
-        <div className="space-y-8">
+        <div className="flex flex-col gap-8">
           <DayReceipt
             consumed={consumed}
             profile={profile}
@@ -112,15 +123,18 @@ function Recommend({ account, catalog }: { account: Account; catalog: Catalog })
           <ButtonLink to="/cup" variant="outline" className="w-full">
             휴대폰을 오늘의 컵으로 쓰기
           </ButtonLink>
-          {consumed.length ? (
-            // 이미 골랐으면 접어 둬서 휴대폰에서도 결과가 바로 보이게 한다
-            <details>
-              <summary className="min-h-11 content-center font-bold underline underline-offset-4">마신 음료 더 넣기</summary>
-              <div className="mt-3">{picker}</div>
-            </details>
-          ) : (
-            picker
-          )}
+          {/* 아직 고른 음료가 없으면 선택창을 맨 앞에 둔다 */}
+          <details
+            ref={pickerBox}
+            open={picking || !consumed.length}
+            onToggle={(e) => setPicking(e.currentTarget.open)}
+            className={consumed.length ? "" : "order-first"}
+          >
+            <summary className={consumed.length ? "min-h-11 content-center font-bold underline underline-offset-4" : "hidden"}>
+              마신 음료 더 넣기
+            </summary>
+            <div className={consumed.length ? "mt-3" : ""}>{picker}</div>
+          </details>
         </div>
 
         <section aria-label="추천 결과">
@@ -166,9 +180,20 @@ function Recommend({ account, catalog }: { account: Account; catalog: Catalog })
             </div>
           ) : (
             <>
+              <JustDrank
+                drink={justDrank}
+                count={consumed.length}
+                remaining={remaining}
+                applied={applied}
+                onMore={addMore}
+                onUndo={() => {
+                  setConsumed(consumed.slice(0, -1));
+                  setJustDrank(null);
+                }}
+              />
               <Button
                 variant={applied ? "outline" : "accent"}
-                className="mt-6 min-h-14 w-full text-lg"
+                className={`${justDrank ? "" : "mt-6"} min-h-14 w-full text-lg`}
                 onClick={() => {
                   setApplied(!applied);
                   setSwitched(true);
@@ -179,14 +204,6 @@ function Recommend({ account, catalog }: { account: Account; catalog: Catalog })
               <h2 className="mt-8 mb-3 text-xl font-bold" aria-live="polite">
                 {applied ? "나에게 맞는 순서" : "AI가 많이 추천한 카페 순서"}
               </h2>
-              <JustDrank
-                drink={justDrank}
-                remaining={remaining}
-                onUndo={() => {
-                  setConsumed(consumed.slice(0, -1));
-                  setJustDrank(null);
-                }}
-              />
               {top ? (
                 <>
                   {before && (

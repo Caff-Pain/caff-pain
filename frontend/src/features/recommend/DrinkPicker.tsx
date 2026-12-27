@@ -53,7 +53,10 @@ export function DrinkPicker({
           <li key={d.id}>
             <button
               type="button"
-              onClick={() => onPick(d)}
+              onClick={() => {
+                onPick(d);
+                setQuery("");
+              }}
               className="flex min-h-14 w-full items-center justify-between gap-3 border-b border-line px-1 py-2 text-left hover:bg-butter"
             >
               <DrinkIcon name={d.name} temp={d.temp} className="h-10 w-9 shrink-0" />

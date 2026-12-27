@@ -17,6 +17,8 @@ import { DrinkTile } from "./DrinkTile";
 import { type Fill, fill, nextPours } from "./fill";
 import { Liquid } from "./Liquid";
 import { NextPours } from "./NextPours";
+import { Steps } from "./Steps";
+import { useSteps } from "./useSteps";
 import { useTilt } from "./useTilt";
 
 // 하루 목표를 나타내는 선의 높이. 위쪽은 넘쳤을 때 차오르는 자리다
@@ -41,11 +43,14 @@ function BigCup({ catalog }: { catalog: Catalog }) {
   const [next, setNext] = useState<Drink | null>(null);
   const [said, setSaid] = useState("");
   const [saved, setSaved] = useState<string[]>([]);
+  const { step, go, advance, showCup, nextRef, cupRef } = useSteps();
   useEffect(() => {
     const today = readDay();
     setShared(query);
     setSaved(today);
     setIds(query ? query.split(",").slice(0, 10) : today);
+    // 이미 마신 것이 있으면 바로 다음 잔을 묻는다
+    if (query || today.length) go("next");
   }, [query]);
 
   const wake = useRef(() => {});
@@ -81,33 +86,62 @@ function BigCup({ catalog }: { catalog: Catalog }) {
   const recordable = shared || cupIds.join() !== saved.join();
 
   return (
-    <div className="flex min-h-[calc(100svh-4rem-1px)] flex-col">
+    <div ref={cupRef} className="flex min-h-[calc(100svh-4rem-1px)] scroll-mt-16 flex-col">
       <h1 className="sr-only">{shared ? "이렇게 마신 날의 컵" : "오늘의 컵"}</h1>
       <CupStatus fill={after} />
-      <Tank before={before} after={after} had={had.at(-1) ?? null} next={next} angle={angle} wake={wake} title={shared ? "이렇게 마신 날의 컵" : "오늘의 컵"} />
+      <Tank before={before} after={after} had={had.at(-1) ?? null} next={next} angle={angle} wake={wake} title={shared ? "이렇게 마신 날의 컵" : "오늘의 컵"} onAllow={ask && had.length ? () => void allow() : undefined} />
       <div className="bg-butter">
         <div className="mx-auto w-full max-w-5xl px-5 py-3 sm:px-8 md:py-6">
-          {ask && (
-            <Button variant="accent" className="mb-3 w-full" onClick={() => void allow()}>
-              휴대폰을 기울여 보기
-            </Button>
-          )}
           {denied && (
             <p role="status" className="mb-3 text-sm">
               기울기를 읽지 못했어요. 컵은 그대로 쓸 수 있어요. 다시 켜려면 새로고침한 뒤 허용을 눌러 주세요.
             </p>
           )}
-          <h2 className="mb-1.5 font-bold">{had.length ? "한 잔 더 부으면?" : "아까 마신 음료를 부어 보세요"}</h2>
-          {had.length ? (
-            <NextPours catalog={catalog} pours={nextPours(catalog, had, goal)} next={next} onPour={setNext} wide />
-          ) : (
-            <ul className="grid grid-cols-2 gap-2 md:grid-cols-4">
-              {find(START_DRINKS).map((d) => (
-                <li key={d.id}>
-                  <DrinkTile className="h-full" drink={d} note={catalog.brands.find((b) => b.id === d.brandId)?.name} onClick={() => setIds([d.id])} />
-                </li>
-              ))}
-            </ul>
+          <Steps
+            step={had.length ? step : "had"}
+            had={had.length ? `${had.at(-1)?.name}${had.length > 1 ? ` 외 ${had.length - 1}잔` : ""}` : null}
+            next={next?.name ?? null}
+            onStep={go}
+            // 이미 기록한 음료나 공유받은 컵은 여기서 바꾸지 않는다
+            canChange={!shared && !saved.length}
+            nextRef={nextRef}
+          />
+          <div key={step} className={had.length ? "animate-rise" : ""}>
+            {had.length && step === "next" ? (
+              <NextPours
+                catalog={catalog}
+                pours={nextPours(catalog, had, goal)}
+                next={next}
+                onPour={(d) => {
+                  setNext(d);
+                  showCup();
+                }}
+                wide
+              />
+            ) : (
+              <ul className="grid grid-cols-2 gap-2 md:grid-cols-4">
+                {find(START_DRINKS).map((d) => (
+                  <li key={d.id}>
+                    <DrinkTile
+                      className="h-full"
+                      drink={d}
+                      note={catalog.brands.find((b) => b.id === d.brandId)?.name}
+                      on={d.id === had[0]?.id}
+                      onClick={() => {
+                        setIds([d.id]);
+                        setNext(null);
+                        advance();
+                      }}
+                    />
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+          {!had.length && (
+            <Button variant="outline" className="mt-3 w-full md:w-auto" onClick={() => start()}>
+              다른 음료 찾기
+            </Button>
           )}
           {had.length > 0 && (
             <div className="mt-3 grid grid-cols-2 gap-2 md:flex">
@@ -146,7 +180,7 @@ function BigCup({ catalog }: { catalog: Catalog }) {
 }
 
 // 화면 너비만큼 넓은 컵
-function Tank({ before, after, had, next, angle, wake, title }: {
+function Tank({ before, after, had, next, angle, wake, title, onAllow }: {
   before: Fill;
   after: Fill;
   had: Drink | null;
@@ -154,6 +188,8 @@ function Tank({ before, after, had, next, angle, wake, title }: {
   angle: RefObject<number>;
   wake: RefObject<() => void>;
   title: string;
+  // 기울기를 허용받아야 하는 휴대폰에서만 있다
+  onAllow?: () => void;
 }) {
   const area = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState({ w: 390, h: 340 });
@@ -201,6 +237,11 @@ function Tank({ before, after, had, next, angle, wake, title }: {
       >
         <span className="absolute -top-4 right-3 bg-espresso px-2 pt-[5px] pb-[3px] text-sm font-bold text-white">하루 목표</span>
       </div>
+      {onAllow && (
+        <Button variant="accent" className="absolute top-3 right-3 min-h-11! px-4!" onClick={onAllow}>
+          휴대폰을 기울여 보기
+        </Button>
+      )}
     </div>
   );
 }

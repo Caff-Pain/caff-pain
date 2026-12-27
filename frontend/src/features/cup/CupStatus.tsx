@@ -6,7 +6,8 @@ export function say(fill: Fill): [string, string] {
   return fill.ratio ? [`${Math.round(fill.ratio * 100)}%`, "찼어요"] : ["아직", "비어 있어요"];
 }
 
-export const used = (fill: Fill) => `카페인 ${fill.caffeineMg} mg, 당류 ${fill.sugarG} g`;
+// 숫자와 단위가 두 줄로 갈라지지 않게 줄바꿈 없는 빈칸을 쓴다
+export const used = (fill: Fill) => `카페인\u00a0${fill.caffeineMg}\u00a0mg, 당류\u00a0${fill.sugarG}\u00a0g`;
 
 // 화면을 보지 않는 사람에게도 바뀐 결과를 읽어 준다
 export function CupStatus({ fill }: { fill: Fill }) {
