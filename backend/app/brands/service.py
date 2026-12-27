@@ -2,7 +2,7 @@ import logging
 import time
 from threading import Lock
 from app.brands import genrank
-from app.brands.schemas import Brand, BrandList
+from app.brands.schemas import Ai, Brand, BrandList
 
 
 log = logging.getLogger("uvicorn.error")
@@ -22,12 +22,14 @@ def to_brand_list(matrix: dict) -> BrandList:
         from_week=matrix["window"]["from_week"],
         to_week=matrix["window"]["to_week"],
         ai_total=len(matrix["surfaces"]),
+        ais=[Ai(id=s["model_id"], name=s["name"]) for s in matrix["surfaces"]],
         brands=[
             Brand(
                 id=row["id"],
                 name=row["name"],
                 rank=row["rank"],
                 ai_mentions=sum(cell["mentions"] > 0 for cell in row["cells"]),
+                mentions={cell["model_id"]: cell["mentions"] for cell in row["cells"]},
                 url=f"https://www.genrank.com/ko-kr/e/{row['id']}",
             )
             for row in matrix["rows"]
