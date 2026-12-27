@@ -13,6 +13,7 @@ import { CatalogProvider } from "./features/catalog/CatalogContext";
 import { CatalogStatus } from "./features/catalog/CatalogStatus";
 import { BrandPage, BrandsPage, PickPage } from "./features/catalog/CatalogPages";
 import type { Catalog } from "./features/catalog/types";
+import { CupPage } from "./features/cup/CupPage";
 import { SettingsPage } from "./features/profile/SettingsPage";
 import { RecommendPage } from "./features/recommend/RecommendPage";
 import { ContactPage } from "./features/site/ContactPage";
@@ -46,6 +47,7 @@ export function App({ catalog }: { catalog: Catalog | null }) {
           <Route path="/picks/:id" element={<PickPage />} />
           <Route path="/after" element={<AfterPage />} />
           <Route path="/after/:id" element={<AfterPage />} />
+          <Route path="/cup" element={<CupPage />} />
           <Route path="/answers" element={<AnswersPage />} />
           <Route path="/about" element={<AboutPage />} />
           <Route path="/criteria" element={<CriteriaPage />} />

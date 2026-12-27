@@ -1,51 +1,104 @@
 import { useEffect, useState } from "react";
-import { Button } from "../../components/ui/Button";
-import { DrinkIcon } from "../../components/ui/DrinkIcon";
+import { Button, ButtonLink } from "../../components/ui/Button";
+import { SITE } from "../../lib/site";
+import { DAY_GOAL, isKnown } from "../after/after";
 import { useCatalog } from "../catalog/CatalogContext";
+import { GenRankSource } from "../catalog/GenRankLink";
+import type { Catalog, Drink } from "../catalog/types";
+import { CupStatus } from "../cup/CupStatus";
+import { fill, nextPours } from "../cup/fill";
+import { Glass } from "../cup/Glass";
+import { NextPours } from "../cup/NextPours";
 import { recentDrinks } from "./dayLog";
 import { useStart } from "./useStart";
 
-// 첫 화면에 카페마다 하나씩 놓는 음료
-const CHOICES = ["compose-06", "mega-07", "paik-07", "starbucks-11"];
+// 처음 고를 수 있게 놓아 두는 음료. 카페마다 하나씩
+export const START_DRINKS = ["twosome-04", "starbucks-11", "mega-07", "compose-06"];
 
-// 첫 화면에서 아까 마신 음료를 누르면 바로 추천을 본다
+// 첫 화면. 마신 음료를 누르면 컵이 차고, 다음 잔을 부으면 넘치는지 바로 보인다
 export function QuickStart() {
   const { catalog } = useCatalog();
   const start = useStart();
+  return (
+    <>
+      <h1 className="text-4xl leading-tight font-extrabold tracking-tight sm:text-6xl">{SITE.service}</h1>
+      <p className="mt-2 text-lg leading-snug font-bold text-balance sm:mt-4 sm:text-2xl">아까 마신 음료까지 세어서 다음 한 잔을 골라 드려요</p>
+      {catalog?.drinks.length ? (
+        <Pouring catalog={catalog} onStart={start} />
+      ) : (
+        <Button className="mt-6" onClick={() => start()}>
+          추천 보기
+        </Button>
+      )}
+    </>
+  );
+}
+
+function Pouring({ catalog, onStart }: { catalog: Catalog; onStart: (id?: string) => void }) {
+  const { brands, drinks } = catalog;
   // 미리 만든 HTML과 같게 그린 다음에 최근에 마신 음료를 앞에 둔다
   const [recent, setRecent] = useState<string[]>([]);
-  useEffect(() => setRecent(recentDrinks(CHOICES.length)), []);
-  const ids = [...new Set([...recent, ...CHOICES])].slice(0, CHOICES.length);
-  const drinks = ids.flatMap((id) => catalog?.drinks.find((d) => d.id === id) ?? []);
+  useEffect(() => setRecent(recentDrinks(START_DRINKS.length)), []);
+  const choices = [...new Set([...recent, ...START_DRINKS])]
+    .flatMap((id) => drinks.find((d) => d.id === id && isKnown(d)) ?? [])
+    .slice(0, START_DRINKS.length);
+  const [picked, setPicked] = useState<Drink | null>(null);
+  const [next, setNext] = useState<Drink | null>(null);
+  const had = picked ?? choices[0] ?? null;
+  if (!had) return null;
 
+  const before = fill([had], DAY_GOAL);
+  const after = next ? fill([had, next], DAY_GOAL) : before;
   return (
-    <section aria-labelledby="quick-start" className="mt-7">
-      <h2 id="quick-start" className="text-lg font-bold">
-        아까 뭐 마셨어요?
-      </h2>
-      <ul className="mt-3 grid max-w-xl gap-2 sm:grid-cols-2">
-        {drinks.map((d) => (
-          <li key={d.id}>
-            <button
-              type="button"
-              onClick={() => start(d.id)}
-              className="flex min-h-14 w-full items-center gap-3 rounded bg-white px-3 py-2 text-left press hover:bg-butter"
-            >
-              <DrinkIcon name={d.name} temp={d.temp} className="h-10 w-9 shrink-0" />
-              <span className="min-w-0">
-                <span className="block font-bold">{d.name}</span>
-                <span className="block text-sm text-mocha">
-                  {catalog?.brands.find((b) => b.id === d.brandId)?.name}
-                  {recent.includes(d.id) && ", 최근에 마심"}
-                </span>
-              </span>
-            </button>
-          </li>
-        ))}
-      </ul>
-      <Button className="mt-3" onClick={() => start()}>
-        {drinks.length ? "다른 음료에서 찾기" : "추천 보기"}
-      </Button>
-    </section>
+    <div className="mt-5 grid grid-cols-[9.5rem_1fr] items-start gap-x-4 gap-y-5 sm:mt-8 md:grid-cols-[1fr_21rem] md:gap-x-14">
+      <div className="md:order-2 md:row-span-2 md:-mt-32">
+        <Glass had={had} next={next} before={before} after={after} className="w-full" />
+        <p className="text-center text-sm font-medium">컵 하나가 하루 목표예요</p>
+      </div>
+      <fieldset className="min-w-0">
+        <legend className="mb-1 text-lg font-bold">아까 뭐 마셨어요?</legend>
+        <ul className="border-t border-espresso sm:grid sm:grid-cols-2 sm:gap-x-3">
+          {choices.map((d) => {
+            const on = d.id === had.id;
+            return (
+              <li key={d.id} className="border-b border-espresso/25">
+                <button
+                  type="button"
+                  aria-pressed={on}
+                  onClick={() => {
+                    setPicked(d);
+                    setNext(null);
+                  }}
+                  className={`min-h-12 w-full px-2 py-1.5 text-left leading-snug press ${on ? "bg-espresso text-white" : "hover:bg-butter"}`}
+                >
+                  <span className="block font-bold">{d.name}</span>
+                  <span className="block text-sm">
+                    {brands.find((b) => b.id === d.brandId)?.name}
+                    {recent.includes(d.id) && ", 최근에 마심"}
+                  </span>
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      </fieldset>
+      <div className="col-span-2 md:order-3 md:col-span-1">
+        <CupStatus fill={after} />
+        <p className="mt-4 mb-1 font-bold">다음 잔을 부어 보세요</p>
+        <NextPours catalog={catalog} pours={nextPours(catalog, [had], DAY_GOAL)} next={next} onPour={setNext} />
+        <div className="mt-2 [&_*]:text-espresso">
+          <GenRankSource catalog={catalog} />
+        </div>
+        <div className="mt-5 flex flex-wrap gap-3">
+          <Button onClick={() => onStart(had.id)}>이걸 마셨어요, 다음 잔 고르기</Button>
+          <ButtonLink to={`/cup?d=${had.id}`} variant="outline">
+            화면을 컵으로 쓰기
+          </ButtonLink>
+          <Button variant="quiet" className="px-1!" onClick={() => onStart()}>
+            다른 음료를 마셨어요
+          </Button>
+        </div>
+      </div>
+    </div>
   );
 }

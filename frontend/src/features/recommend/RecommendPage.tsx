@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { Link } from "react-router";
-import { Button } from "../../components/ui/Button";
+import { Button, ButtonLink } from "../../components/ui/Button";
 import { RadioGroup } from "../../components/ui/Choice";
 import { Notice } from "../../components/ui/Notice";
 import { usePageTitle } from "../../lib/usePageTitle";
@@ -109,6 +109,9 @@ function Recommend({ account, catalog }: { account: Account; catalog: Catalog })
               setJustDrank(null);
             }}
           />
+          <ButtonLink to="/cup" variant="outline" className="w-full">
+            휴대폰을 오늘의 컵으로 쓰기
+          </ButtonLink>
           {consumed.length ? (
             // 이미 골랐으면 접어 둬서 휴대폰에서도 결과가 바로 보이게 한다
             <details>

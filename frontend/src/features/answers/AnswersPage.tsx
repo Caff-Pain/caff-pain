@@ -6,7 +6,7 @@ import { WithCatalog } from "../catalog/CatalogContext";
 import { GenRankSource } from "../catalog/GenRankLink";
 import { AnswerDots, AnswerNote } from "./AnswerDots";
 import { ByAi } from "./ByAi";
-import { headline, WORDS } from "./words";
+import { headline } from "./words";
 
 // AI 답변 원문에서 빠진 말을 찾는다
 export function AnswersPage() {
@@ -40,38 +40,7 @@ export function AnswersPage() {
               <AfterNote catalog={catalog} />
               <GenRankSource catalog={catalog} />
             </div>
-            {!!check?.ais.length && (
-              <section>
-                <h2 className="mb-4 text-2xl font-bold">AI마다 세어 본 결과</h2>
-                <table className="w-full border-t border-espresso text-left tabular-nums">
-                  <thead className="text-sm text-mocha">
-                    <tr className="border-b border-line">
-                      <th className="py-2 font-medium">AI</th>
-                      <th className="py-2 text-right font-medium">답변</th>
-                      {WORDS.map((w) => (
-                        <th key={w.key} className="py-2 pl-2 text-right font-medium">
-                          {w.short}
-                        </th>
-                      ))}
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {check.ais.map((ai) => (
-                      <tr key={ai.id} className="border-b border-line">
-                        <th className="py-3 font-bold">{ai.name}</th>
-                        <td className="py-3 text-right">{ai.answers}</td>
-                        {WORDS.map((w) => (
-                          <td key={w.key} className={`py-3 text-right ${ai[w.key] ? "font-bold" : "text-rust"}`}>
-                            {ai[w.key]}
-                          </td>
-                        ))}
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </section>
-            )}
-            <div className="mt-10 flex flex-wrap items-center gap-x-6 gap-y-3 bg-honey px-6 py-6 sm:px-8">
+            <div className="flex flex-wrap items-center gap-x-6 gap-y-3 bg-honey px-6 py-6 sm:px-8">
               <p className="text-xl font-bold">AI가 안 한 말은 여기서 채워요</p>
               <ButtonLink to="/">아까 마신 음료 고르기</ButtonLink>
             </div>

@@ -12,6 +12,7 @@ export const SITE = {
 };
 
 export const NAV = [
+  { to: "/cup", label: "오늘의 컵" },
   { to: "/after", label: "한 잔이 지운 메뉴" },
   { to: "/answers", label: "AI가 안 한 말" },
   { to: "/brands", label: "카페별 음료" },

@@ -6,8 +6,8 @@ import { ButtonLink } from "../ui/Button";
 import { Cup } from "../ui/Cup";
 import { ProfileMenu } from "./ProfileMenu";
 
-// 컴퓨터 화면의 위쪽 메뉴는 자리가 좁아서, 이 둘은 아래쪽 메뉴에만 둔다
-const FOOTER_ONLY = ["/criteria", "/contact"];
+// 컴퓨터 화면의 위쪽 메뉴는 자리가 좁아서, 이 셋은 아래쪽 메뉴에만 둔다
+const FOOTER_ONLY = ["/about", "/criteria", "/contact"];
 
 const link = ({ isActive }: { isActive: boolean }) =>
   `flex min-h-11 items-center px-3 lg:px-2.5 font-medium whitespace-nowrap underline-offset-8 hover:underline ${isActive ? "font-bold underline decoration-tangerine decoration-3" : ""}`;
