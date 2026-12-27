@@ -39,11 +39,14 @@ export function DayReceipt({
   consumed,
   profile,
   remaining,
+  fresh = false,
   onRemove,
 }: {
   consumed: Drink[];
   profile: Profile;
   remaining: Remaining;
+  // 맨 아래 음료를 방금 넣었는지
+  fresh?: boolean;
   onRemove?: (index: number) => void;
 }) {
   return (
@@ -54,7 +57,10 @@ export function DayReceipt({
       ) : (
         <ul className="mt-2">
           {consumed.map((d, i) => (
-            <li key={`${d.id}-${i}`} className="flex items-center justify-between gap-3 border-b border-dashed border-mocha/40 py-2">
+            <li
+              key={`${d.id}-${i}`}
+              className={`flex items-center justify-between gap-3 border-b border-dashed border-mocha/40 py-2 ${fresh && i === consumed.length - 1 ? "-mx-2 animate-rise bg-honey px-2" : ""}`}
+            >
               <div>
                 <p className="font-bold">{d.name}</p>
                 <p className="text-mocha">
