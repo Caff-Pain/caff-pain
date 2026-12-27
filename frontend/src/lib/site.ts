@@ -4,8 +4,11 @@ export const SITE = {
   github: "https://github.com/Caff-Pain/caff-pain",
   genrank: "https://www.genrank.com/ko-kr",
   genrankCafes: "https://www.genrank.com/ko-kr/c/places-cafes",
-  // 문의 메일을 정하면 채우기. 비어 있으면 화면에 "준비 중"으로 나온다
-  contactEmail: "",
+  contactEmail: "caffpain.team@gmail.com",
+  // 개인정보 보호책임자
+  privacyOfficer: "이건희",
+  // 이용약관과 개인정보 처리방침의 시행일
+  effectiveDate: "2026년 12월 27일",
 };
 
 export const NAV = [
