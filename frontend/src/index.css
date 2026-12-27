@@ -11,19 +11,76 @@
   --color-butter: #fff1c9;
   --color-line: #e8dcd6;
   --color-rust: #a83a12;
-  --animate-stamp: stamp 0.28s ease-out both;
-  --animate-pop: pop 0.18s ease-out both;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --animate-stamp: stamp 0.24s var(--ease-out) both;
+  --animate-pop: pop 0.16s var(--ease-out) both;
+  --animate-rise: rise 0.24s var(--ease-out) both;
 
   @keyframes stamp {
     from {
       opacity: 0;
-      transform: scale(1.5) rotate(-6deg);
+      transform: scale(1.3) rotate(-6deg);
     }
   }
   @keyframes pop {
     from {
       opacity: 0;
-      transform: scale(0.9);
+      transform: scale(0.96);
+    }
+  }
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+  }
+}
+
+/* 누르면 살짝 들어가는 버튼 */
+@utility press {
+  transition:
+    color 150ms ease,
+    background-color 150ms ease,
+    border-color 150ms ease,
+    transform 160ms var(--ease-out);
+  &:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+}
+
+/* 가운데에 뜨는 창. 닫힐 때는 조금 더 빠르다 */
+@utility modal {
+  opacity: 0;
+  transform: scale(0.97);
+  transition:
+    opacity 180ms var(--ease-out),
+    transform 180ms var(--ease-out),
+    overlay 180ms allow-discrete,
+    display 180ms allow-discrete;
+  &::backdrop {
+    opacity: 0;
+    transition:
+      opacity 180ms var(--ease-out),
+      overlay 180ms allow-discrete,
+      display 180ms allow-discrete;
+  }
+  &[open] {
+    opacity: 1;
+    transform: none;
+    transition-duration: 240ms;
+  }
+  &[open]::backdrop {
+    opacity: 1;
+    transition-duration: 240ms;
+  }
+  @starting-style {
+    &[open] {
+      opacity: 0;
+      transform: scale(0.97);
+    }
+    &[open]::backdrop {
+      opacity: 0;
     }
   }
 }
@@ -64,12 +121,22 @@
     conic-gradient(from 135deg at top, #000 90deg, #0000 0) bottom / calc(var(--t) * 2) var(--t) repeat-x;
 }
 
+/* 움직임을 줄인 설정에서는 자리를 옮기지 않고 서서히 나타나기만 한다 */
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
+    animation-name: fade !important;
     animation-delay: 0s !important;
-    animation-duration: 0.01ms !important;
-    transition-duration: 0.01ms !important;
+    transition-property: color, background-color, border-color, opacity, overlay, display !important;
+  }
+  .press:active:not(:disabled),
+  .modal {
+    transform: none;
   }
 }

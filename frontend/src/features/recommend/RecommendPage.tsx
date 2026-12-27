@@ -46,6 +46,8 @@ function Recommend({ account, catalog }: { account: Account; catalog: Catalog })
       judge(d, b, profile, remainingAfter(profile, consumed), { temp, maxSizeMl }, today());
     return { ai: byAiOrder(brands, drinks, check), fit: byFit(brands, drinks, profile, check) };
   }, [brands, consumed, drinks, maxSizeMl, profile, temp]);
+  // 순서를 바꾼 뒤에만 움직임을 넣는다. 처음 열 때는 바로 보여 준다
+  const [switched, setSwitched] = useState(false);
   const results = applied ? fit.results : ai;
   const excluded = applied ? fit.excluded : [];
 
@@ -134,7 +136,10 @@ function Recommend({ account, catalog }: { account: Account; catalog: Catalog })
               <Button
                 variant={applied ? "outline" : "accent"}
                 className="mt-6 min-h-14 w-full text-lg"
-                onClick={() => setApplied(!applied)}
+                onClick={() => {
+                  setApplied(!applied);
+                  setSwitched(true);
+                }}
               >
                 {applied ? "AI 추천 순서로 돌아가기" : "아까 마신 거까지 반영하기"}
               </Button>
@@ -143,10 +148,15 @@ function Recommend({ account, catalog }: { account: Account; catalog: Catalog })
               </h2>
               {top ? (
                 <>
-                  <TopResult result={top} catalog={catalog} onDrink={() => setConsumed([...consumed, top.drink])} />
-                  <ul className="mt-3">
-                    {rest.map((r) => (
-                      <ResultRow key={r.drink.id} result={r} />
+                  <TopResult
+                    key={`top-${applied}`}
+                    result={top}
+                    catalog={catalog}
+                    onDrink={() => setConsumed([...consumed, top.drink])}
+                  />
+                  <ul key={`rest-${applied}`} className="mt-3">
+                    {rest.map((r, i) => (
+                      <ResultRow key={r.drink.id} result={r} order={switched ? i + 1 : undefined} />
                     ))}
                   </ul>
                 </>

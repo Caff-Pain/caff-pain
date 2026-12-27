@@ -25,7 +25,7 @@ function Checks({ checks }: { checks: Check[] }) {
             <svg
               viewBox="0 0 24 24"
               className={`mx-auto my-1 size-6 animate-stamp ${mark.color}`}
-              style={{ animationDelay: `${i * 60}ms` }}
+              style={{ animationDelay: `${i * 40}ms` }}
               fill="none"
               stroke="currentColor"
               strokeWidth="3.5"
@@ -85,12 +85,15 @@ export function TopResult({
   );
 }
 
-// 그 아래에 놓는 한 줄 결과
-export function ResultRow({ result }: { result: Result }) {
+// 그 아래에 놓는 한 줄 결과. order를 주면 앞의 결과부터 차례로 나타난다
+export function ResultRow({ result, order }: { result: Result; order?: number }) {
   const { brand, drink, checks, passed } = result;
   const missing = checks.filter((c) => c.status !== "pass").map((c) => `${c.label} ${c.value}`);
   return (
-    <li className="flex items-center gap-4 border-b border-line py-3">
+    <li
+      className={`flex items-center gap-4 border-b border-line py-3 ${order === undefined ? "" : "animate-rise"}`}
+      style={order === undefined ? undefined : { animationDelay: `${Math.min(order, 6) * 40}ms` }}
+    >
       <DrinkIcon name={drink.name} temp={drink.temp} className="h-11 w-10 shrink-0" />
       <div className="min-w-0 flex-1">
         <p className="font-bold">{drink.name}</p>
