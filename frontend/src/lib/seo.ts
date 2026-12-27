@@ -1,4 +1,5 @@
 import { countLeft, DAY_GOAL, isKnown } from "../features/after/after";
+import { headline } from "../features/answers/words";
 import { PICKS } from "../features/catalog/picks";
 import type { Catalog } from "../features/catalog/types";
 import { SITE } from "./site";
@@ -15,7 +16,7 @@ const og = (name: string) => `/og/${name}.png`;
 const withSite = (title: string) => `${title} | ${SITE.service}`;
 
 // 검색엔진이 읽을 페이지. 빌드할 때 페이지마다 HTML을 만든다
-export function publicPages({ brands, drinks }: Catalog): PageMeta[] {
+export function publicPages({ brands, drinks, answers }: Catalog): PageMeta[] {
   const names = brands.map((b) => b.name).join(", ");
   return [
     {
@@ -43,6 +44,12 @@ export function publicPages({ brands, drinks }: Catalog): PageMeta[] {
       description: `${names}에서 찾은 ${p.title}예요. ${p.lead}`,
       image: og(p.id),
     })),
+    {
+      path: "/answers",
+      title: withSite(answers?.ais.length ? headline(answers) : "AI가 안 한 말"),
+      description: "AI 6곳에 카페를 물었을 때 실제로 돌아온 답변에서, 카페인과 당류, 알레르기를 말한 답변이 몇 개인지 세었어요.",
+      image: og("answers"),
+    },
     {
       path: "/after",
       title: withSite("한 잔이 지운 메뉴"),

@@ -3,6 +3,7 @@ import { Route, Routes, useLocation } from "react-router";
 import { Footer } from "./components/layout/Footer";
 import { Header } from "./components/layout/Header";
 import { AfterPage } from "./features/after/AfterPage";
+import { AnswersPage } from "./features/answers/AnswersPage";
 import { AuthProvider } from "./features/auth/AuthContext";
 import { CallbackPage } from "./features/auth/CallbackPage";
 import { LoginPage } from "./features/auth/LoginPage";
@@ -45,6 +46,7 @@ export function App({ catalog }: { catalog: Catalog | null }) {
           <Route path="/picks/:id" element={<PickPage />} />
           <Route path="/after" element={<AfterPage />} />
           <Route path="/after/:id" element={<AfterPage />} />
+          <Route path="/answers" element={<AnswersPage />} />
           <Route path="/about" element={<AboutPage />} />
           <Route path="/criteria" element={<CriteriaPage />} />
           <Route path="/faq" element={<FaqPage />} />

@@ -6,8 +6,11 @@ import { ButtonLink } from "../ui/Button";
 import { Cup } from "../ui/Cup";
 import { ProfileMenu } from "./ProfileMenu";
 
+// 컴퓨터 화면의 위쪽 메뉴는 자리가 좁아서, 이 둘은 아래쪽 메뉴에만 둔다
+const FOOTER_ONLY = ["/criteria", "/contact"];
+
 const link = ({ isActive }: { isActive: boolean }) =>
-  `flex min-h-11 items-center px-3 font-medium whitespace-nowrap underline-offset-8 hover:underline ${isActive ? "font-bold underline decoration-tangerine decoration-3" : ""}`;
+  `flex min-h-11 items-center px-3 lg:px-2.5 font-medium whitespace-nowrap underline-offset-8 hover:underline ${isActive ? "font-bold underline decoration-tangerine decoration-3" : ""}`;
 
 export function Header() {
   const { account, status } = useAuth();
@@ -26,8 +29,7 @@ export function Header() {
           {SITE.service}
         </Link>
         <nav aria-label="주 메뉴" className="ml-4 hidden lg:flex">
-          {/* 문의는 자리가 좁아서 아래쪽 메뉴에만 둔다 */}
-          {items.filter((n) => n.to !== "/contact").map((n) => (
+          {items.filter((n) => !FOOTER_ONLY.includes(n.to)).map((n) => (
             <NavLink key={n.to} to={n.to} className={link}>
               {n.label}
             </NavLink>

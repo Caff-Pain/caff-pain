@@ -1,12 +1,14 @@
 // GenRank의 AI 추천 브랜드와 음료 자료
-import type { Brand, Catalog, Drink } from "../features/catalog/types";
+import { aiName } from "../features/answers/aiNames";
+import type { Ai, Brand, Catalog, Drink } from "../features/catalog/types";
 import { request } from "./client";
 
 interface CatalogDto {
   from_week: string;
   to_week: string;
   ai_total: number;
-  brands: { id: string; name: string; ai_mentions: number; url: string | null }[];
+  ais: Ai[];
+  brands: { id: string; name: string; ai_mentions: number; mentions: Record<string, number>; url: string | null }[];
   drinks: {
     id: string;
     brand_id: string;
@@ -20,17 +22,25 @@ interface CatalogDto {
     checked_at: string;
     url: string;
   }[];
+  answers: {
+    week: string;
+    questions: { text: string; url: string }[];
+    ais: (Ai & { answers: number; caffeine: number; caffeine_amount: number; sugar: number; allergy: number })[];
+  } | null;
 }
 
 export async function loadCatalog(): Promise<Catalog> {
   const dto = await request<CatalogDto>("GET", "/catalog");
   const brands: Brand[] = dto.brands
-    .map((b) => ({ id: b.id, name: b.name, aiMentions: b.ai_mentions, url: b.url }))
+    .map((b) => ({ id: b.id, name: b.name, aiMentions: b.ai_mentions, mentions: b.mentions, url: b.url }))
     .sort((a, b) => b.aiMentions - a.aiMentions);
+  // 두 표에서 AI의 순서를 같게 한다
+  const order = dto.ais.map((ai) => ai.id);
   return {
     fromWeek: dto.from_week,
     toWeek: dto.to_week,
     aiTotal: dto.ai_total,
+    ais: dto.ais.map((ai) => ({ id: ai.id, name: aiName(ai) })),
     brands,
     drinks: dto.drinks.map((d) => ({
       id: d.id,
@@ -45,5 +55,11 @@ export async function loadCatalog(): Promise<Catalog> {
       checkedAt: d.checked_at,
       url: d.url,
     })),
+    answers: dto.answers && {
+      ...dto.answers,
+      ais: dto.answers.ais
+        .map(({ caffeine_amount, ...ai }) => ({ ...ai, name: aiName(ai), caffeineAmount: caffeine_amount }))
+        .sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id)),
+    },
   };
 }
