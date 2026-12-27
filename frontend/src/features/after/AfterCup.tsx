@@ -24,7 +24,7 @@ export function AfterCup({
       <MenuBoard catalog={catalog} first={first} goal={goal} onPick={onPick} />
       {first && brand && (
         <div className="mt-4 flex flex-wrap items-center gap-3">
-          <Button variant="accent" onClick={() => start([first.id])}>
+          <Button variant="accent" onClick={() => start(first.id)}>
             이걸 마셨어요, 다음 잔 고르기
           </Button>
           <ShareButton

@@ -9,6 +9,7 @@ import { WithCatalog } from "../catalog/CatalogContext";
 import { GenRankSource } from "../catalog/GenRankLink";
 import type { Catalog } from "../catalog/types";
 import { CompareExample } from "../recommend/Examples";
+import { ComeBack } from "../recommend/ComeBack";
 import { QuickStart } from "../recommend/QuickStart";
 
 // 처음 들어온 사람에게 보여 주는 소개. 음료를 누르면 추천 화면(/app)으로 간다
@@ -54,6 +55,7 @@ export function HomePage() {
                   <GenRankSource catalog={catalog} />
                 </div>
               </section>
+              <ComeBack catalog={catalog} />
               <p className="border-t border-line py-6 text-sm text-mocha">
                 알레르기 성분은 매장에서 섞일 수 있으니 주문할 때 다시 확인해 주세요.
               </p>

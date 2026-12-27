@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Button } from "../../components/ui/Button";
 import { DrinkIcon } from "../../components/ui/DrinkIcon";
 import type { Brand, Drink } from "../catalog/types";
 
@@ -6,10 +7,12 @@ import type { Brand, Drink } from "../catalog/types";
 export function DrinkPicker({
   brands,
   drinks,
+  recent,
   onPick,
 }: {
   brands: Brand[];
   drinks: Drink[];
+  recent: Drink[];
   onPick: (drink: Drink) => void;
 }) {
   const [query, setQuery] = useState("");
@@ -30,6 +33,20 @@ export function DrinkPicker({
         onChange={(e) => setQuery(e.target.value)}
         className="mt-3 min-h-12 w-full rounded border border-[#c9b5ab] px-4 outline-none placeholder:text-mocha focus:border-espresso"
       />
+      {recent.length > 0 && !words.length && (
+        <div className="mt-4">
+          <p className="mb-2 font-bold">최근에 마신 음료</p>
+          <ul className="flex flex-wrap gap-2">
+            {recent.map((d) => (
+              <li key={d.id}>
+                <Button variant="outline" className="min-h-11! px-3! text-left!" onClick={() => onPick(d)}>
+                  {brandName(d.brandId)} {d.name}
+                </Button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
       <ul className="mt-2 max-h-72 overflow-y-auto">
         {found.map((d) => (
           <li key={d.id}>

@@ -11,10 +11,12 @@ import { DrinkPicker } from "./DrinkPicker";
 import { byAiOrder, byFit, judge, remainingAfter, today } from "./recommend";
 import { ResultRow, TopResult } from "./ResultCard";
 import { WithCatalog } from "../catalog/CatalogContext";
+import { useChanges } from "../catalog/lastSeen";
 import { GenRankSource } from "../catalog/GenRankLink";
 import type { Brand, Catalog, Drink } from "../catalog/types";
 import { BrandFit } from "./BrandFit";
-import { useDay } from "./dayLog";
+import { recentDrinks, useDay } from "./dayLog";
+import { WeekLog } from "./WeekLog";
 
 export function RecommendPage() {
   usePageTitle("내 추천");
@@ -34,6 +36,8 @@ function Recommend({ account, catalog }: { account: Account; catalog: Catalog })
   const [day, setDay] = useDay();
   const consumed = useMemo(() => day.flatMap((id) => drinks.find((d) => d.id === id) ?? []), [day, drinks]);
   const setConsumed = (next: Drink[]) => setDay(next.map((d) => d.id));
+  const [recent] = useState(() => recentDrinks(3).flatMap((id) => drinks.find((d) => d.id === id) ?? []));
+  const changes = useChanges(catalog);
   const [applied, setApplied] = useState(false);
   // 오늘만 바꾸는 값. 프로필은 그대로 둔다
   const [temp, setTemp] = useState<Temp>(profile.temp);
@@ -54,12 +58,20 @@ function Recommend({ account, catalog }: { account: Account; catalog: Catalog })
   const [top, ...rest] = results;
   // 반영하기 전에 맨 위에 있던 음료. 무엇이 달라졌는지 견줘 본다
   const before = applied && ai[0]?.drink.id !== top?.drink.id ? ai[0] : undefined;
-  const picker = <DrinkPicker brands={brands} drinks={drinks} onPick={(d) => setConsumed([...consumed, d])} />;
+  const picker = <DrinkPicker brands={brands} drinks={drinks} recent={recent} onPick={(d) => setConsumed([...consumed, d])} />;
   const watchesSugar = profile.health.diabetes !== "none" && profile.health.diabetes !== "no_answer";
 
   return (
     <>
       <div className="mt-5 space-y-3">
+        {changes && (
+          <Notice role="status">
+            <strong>GenRank.com에 새 측정이 나왔어요.</strong>{" "}
+            {changes.length
+              ? changes.map((c) => `${c.name}: AI ${c.from}곳에서 ${c.to}곳`).join(", ")
+              : "카페마다 언급한 AI 수는 지난번과 같아요."}
+          </Notice>
+        )}
         {account.guest && (
           <Notice>
             우유 알레르기가 있는 체험 프로필로 보고 있어요.{" "}
@@ -201,6 +213,7 @@ function Recommend({ account, catalog }: { account: Account; catalog: Catalog })
           <GenRankSource catalog={catalog} />
         </section>
       </div>
+      <WeekLog catalog={catalog} profile={profile} />
     </>
   );
 }
