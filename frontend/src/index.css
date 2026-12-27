@@ -130,6 +130,14 @@
     conic-gradient(from 135deg at top, #000 90deg, #0000 0) bottom / calc(var(--t) * 2) var(--t) repeat-x;
 }
 
+/* 배너의 물결 모양 아래쪽. 화면이 넓어도 물결 하나의 크기는 같다 */
+@utility wave-edge {
+  --h: 32px;
+  mask:
+    linear-gradient(#000 0 0) top / 100% calc(100% - var(--h) + 1px) no-repeat,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 32' preserveAspectRatio='none'%3E%3Cpath d='M0 0V2C44 2 76 30 120 30S196 2 240 2V0Z'/%3E%3C/svg%3E") bottom / 240px var(--h) repeat-x;
+}
+
 /* 움직임을 줄인 설정에서는 자리를 옮기지 않고 서서히 나타나기만 한다 */
 @keyframes fade {
   from {
