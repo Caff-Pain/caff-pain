@@ -15,7 +15,7 @@ import { useChanges } from "../catalog/lastSeen";
 import { GenRankSource } from "../catalog/GenRankLink";
 import type { Brand, Catalog, Drink } from "../catalog/types";
 import { BrandFit } from "./BrandFit";
-import { isWide, JustDrank } from "./JustDrank";
+import { isWide, JustDrank, moveTo } from "./JustDrank";
 import { NoResult } from "./NoResult";
 import { recentDrinks, useDay } from "./dayLog";
 import { WeekLog } from "./WeekLog";
@@ -75,10 +75,17 @@ function Recommend({ account, catalog }: { account: Account; catalog: Catalog })
     setJustDrank(d);
     if (!isWide()) setPicking(false);
   };
+  const resultTitle = useRef<HTMLHeadingElement>(null);
+  // 오늘 마신 음료를 확인한 뒤, 그만큼 뺀 추천으로 간다
+  const showResult = () => {
+    setApplied(true);
+    setSwitched(true);
+    requestAnimationFrame(() => moveTo(resultTitle.current));
+  };
   const addMore = () => {
     setPicking(true);
     requestAnimationFrame(() => {
-      pickerBox.current?.scrollIntoView({ block: "start", behavior: "smooth" });
+      moveTo(pickerBox.current);
       pickerBox.current?.querySelector("input")?.focus({ preventScroll: true });
     });
   };
@@ -111,15 +118,28 @@ function Recommend({ account, catalog }: { account: Account; catalog: Catalog })
 
       <div className="mt-8 grid items-start gap-10 lg:grid-cols-[20rem_1fr]">
         <div className="flex flex-col gap-8">
-          <DayReceipt
-            consumed={consumed}
-            profile={profile}
-            remaining={remaining}
-            onRemove={(i) => {
-              setConsumed(consumed.filter((_, n) => n !== i));
+          <JustDrank
+            drink={justDrank}
+            count={consumed.length}
+            applied={applied}
+            onNext={showResult}
+            onMore={addMore}
+            onUndo={() => {
+              setConsumed(consumed.slice(0, -1));
               setJustDrank(null);
             }}
-          />
+          >
+            <DayReceipt
+              consumed={consumed}
+              profile={profile}
+              remaining={remaining}
+              fresh={!!justDrank}
+              onRemove={(i) => {
+                setConsumed(consumed.filter((_, n) => n !== i));
+                setJustDrank(null);
+              }}
+            />
+          </JustDrank>
           <ButtonLink to="/cup" variant="outline" className="w-full">
             휴대폰을 오늘의 컵으로 쓰기
           </ButtonLink>
@@ -180,20 +200,9 @@ function Recommend({ account, catalog }: { account: Account; catalog: Catalog })
             </div>
           ) : (
             <>
-              <JustDrank
-                drink={justDrank}
-                count={consumed.length}
-                remaining={remaining}
-                applied={applied}
-                onMore={addMore}
-                onUndo={() => {
-                  setConsumed(consumed.slice(0, -1));
-                  setJustDrank(null);
-                }}
-              />
               <Button
                 variant={applied ? "outline" : "accent"}
-                className={`${justDrank ? "" : "mt-6"} min-h-14 w-full text-lg`}
+                className="mt-6 min-h-14 w-full text-lg"
                 onClick={() => {
                   setApplied(!applied);
                   setSwitched(true);
@@ -201,7 +210,7 @@ function Recommend({ account, catalog }: { account: Account; catalog: Catalog })
               >
                 {applied ? "AI 추천 순서로 돌아가기" : "아까 마신 거까지 반영하기"}
               </Button>
-              <h2 className="mt-8 mb-3 text-xl font-bold" aria-live="polite">
+              <h2 ref={resultTitle} className="mt-8 mb-3 text-xl font-bold" aria-live="polite">
                 {applied ? "나에게 맞는 순서" : "AI가 많이 추천한 카페 순서"}
               </h2>
               {top ? (
