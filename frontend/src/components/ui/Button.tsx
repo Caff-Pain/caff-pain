@@ -9,7 +9,7 @@ const styles = {
   danger: "bg-rust text-white hover:bg-espresso",
 };
 const base =
-  "inline-flex min-h-12 items-center justify-center gap-2 rounded px-5 text-center font-bold transition-colors disabled:opacity-45";
+  "inline-flex min-h-12 items-center justify-center gap-2 rounded px-5 text-center font-bold press disabled:opacity-45";
 
 type Variant = keyof typeof styles;
 

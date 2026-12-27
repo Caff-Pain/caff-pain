@@ -32,7 +32,7 @@ export function QuickStart() {
             <button
               type="button"
               onClick={() => start([d.id])}
-              className="flex min-h-14 w-full items-center gap-3 rounded bg-white px-3 py-2 text-left hover:bg-butter"
+              className="flex min-h-14 w-full items-center gap-3 rounded bg-white px-3 py-2 text-left press hover:bg-butter"
             >
               <DrinkIcon name={d.name} temp={d.temp} className="h-10 w-9 shrink-0" />
               <span className="min-w-0">

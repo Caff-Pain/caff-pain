@@ -8,7 +8,7 @@ export function Faq({ items }: { items: { q: string; a: string }[] }) {
             {item.q}
             <svg
               viewBox="0 0 24 24"
-              className="size-5 shrink-0 text-mocha transition-transform group-open:rotate-180"
+              className="size-5 shrink-0 text-mocha transition-transform duration-200 ease-out group-open:rotate-180"
               fill="none"
               stroke="currentColor"
               strokeWidth="2"

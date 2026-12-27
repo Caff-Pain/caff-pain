@@ -23,8 +23,8 @@ function Gauge({ label, unit, goal, left }: { label: string; unit: string; goal:
       </div>
       <div className="mt-2 h-3 overflow-hidden rounded-full bg-line" aria-hidden="true">
         <div
-          className={`h-full rounded-full transition-[width] duration-500 ${over ? "bg-rust" : "bg-tangerine"}`}
-          style={{ width: over || goal === 0 ? "100%" : `${(left / goal) * 100}%` }}
+          className={`h-full rounded-full transition-transform duration-300 ease-in-out ${over ? "bg-rust" : "bg-tangerine"}`}
+          style={{ transform: `translateX(${over || goal === 0 ? 0 : (left / goal) * 100 - 100}%)` }}
         />
       </div>
       <p className="mt-1 text-mocha">

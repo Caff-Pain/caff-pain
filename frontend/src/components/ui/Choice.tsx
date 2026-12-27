@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 
 const look =
-  "flex min-h-11 items-center rounded border border-[#c9b5ab] px-4 font-medium transition-colors hover:border-mocha has-checked:border-espresso has-checked:bg-espresso has-checked:text-white has-focus-visible:outline-3 has-focus-visible:outline-offset-3 has-focus-visible:outline-rust";
+  "flex min-h-11 items-center rounded border border-[#c9b5ab] px-4 font-medium press hover:border-mocha has-checked:border-espresso has-checked:bg-espresso has-checked:text-white has-focus-visible:outline-3 has-focus-visible:outline-offset-3 has-focus-visible:outline-rust";
 
 export function Fieldset({ legend, hint, children }: { legend: string; hint?: ReactNode; children: ReactNode }) {
   return (

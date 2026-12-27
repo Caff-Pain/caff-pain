@@ -39,7 +39,7 @@ export function WithdrawDialog({ open, onClose }: { open: boolean; onClose: () =
       ref={dialog}
       onClose={onClose}
       aria-labelledby="withdraw-title"
-      className="m-auto w-[min(28rem,calc(100vw-2.5rem))] rounded p-6 text-espresso backdrop:bg-espresso/70 sm:p-8"
+      className="modal m-auto w-[min(28rem,calc(100vw-2.5rem))] rounded p-6 text-espresso backdrop:bg-espresso/70 sm:p-8"
     >
       <form
         onSubmit={(e) => {
