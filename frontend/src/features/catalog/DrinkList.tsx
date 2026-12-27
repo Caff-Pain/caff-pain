@@ -1,6 +1,8 @@
 import { useState } from "react";
+import { Link } from "react-router";
 import { RadioGroup } from "../../components/ui/Choice";
 import { DrinkIcon } from "../../components/ui/DrinkIcon";
+import { isKnown } from "../after/after";
 import { amount } from "./format";
 import type { Catalog, Drink } from "./types";
 
@@ -72,6 +74,11 @@ export function DrinkList({ drinks, catalog, showBrand = false }: { drinks: Drin
               <a href={d.url} className="inline-block py-1 text-sm text-mocha underline underline-offset-4">
                 공식 메뉴<span className="sr-only">에서 {d.name} 보기</span> ({d.checkedAt.replaceAll("-", ".")} 확인)
               </a>
+              {isKnown(d) && (
+                <Link to={`/after/${d.id}`} className="ml-4 inline-block py-1 text-sm font-bold underline underline-offset-4">
+                  마시면 남는 음료<span className="sr-only"> 보기: {d.name}</span>
+                </Link>
+              )}
             </div>
             <div className="col-span-2 grid grid-cols-2 gap-5 md:col-span-1">
               <Bar label="당류" value={d.sugarG} unit="g" max={maxSugar} color="bg-tangerine" />
