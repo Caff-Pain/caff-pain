@@ -52,6 +52,8 @@ function Recommend({ account, catalog }: { account: Account; catalog: Catalog })
   const excluded = applied ? fit.excluded : [];
 
   const [top, ...rest] = results;
+  // 반영하기 전에 맨 위에 있던 음료. 무엇이 달라졌는지 견줘 본다
+  const before = applied && ai[0]?.drink.id !== top?.drink.id ? ai[0] : undefined;
   const picker = <DrinkPicker brands={brands} drinks={drinks} onPick={(d) => setConsumed([...consumed, d])} />;
   const watchesSugar = profile.health.diabetes !== "none" && profile.health.diabetes !== "no_answer";
 
@@ -148,6 +150,13 @@ function Recommend({ account, catalog }: { account: Account; catalog: Catalog })
               </h2>
               {top ? (
                 <>
+                  {before && (
+                    <p className="mb-3 text-mocha">
+                      AI 추천 순서의 첫 음료는{" "}
+                      <span className="line-through decoration-tangerine decoration-2">{before.drink.name}</span>, 맞는 조건은{" "}
+                      {before.passed}개였어요.
+                    </p>
+                  )}
                   <TopResult
                     key={`top-${applied}`}
                     result={top}

@@ -3,7 +3,7 @@ import { GUEST } from "../auth/guest";
 import { round1 } from "../catalog/format";
 import type { Brand, Catalog, Drink } from "../catalog/types";
 import { DayReceipt } from "./DayReceipt";
-import { byFit, judge, remainingAfter, today } from "./recommend";
+import { byAiOrder, byFit, judge, remainingAfter, today } from "./recommend";
 import { TopResult } from "./ResultCard";
 
 // 홈의 소개에 넣는 예시 화면. 실제 자료를 추천 화면과 같은 규칙으로 계산한다
@@ -53,8 +53,22 @@ export function MenuExample({ catalog }: { catalog: Catalog }) {
   );
 }
 
-export function ResultExample({ catalog }: { catalog: Catalog }) {
+// 같은 사람의 반영하기 전과 후
+export function CompareExample({ catalog }: { catalog: Catalog }) {
   const { brands, drinks, check } = example(catalog);
-  const top = byFit(brands, drinks, profile, check).results[0];
-  return top ? <TopResult result={top} catalog={catalog} /> : null;
+  const before = byAiOrder(brands, drinks, check)[0];
+  const after = byFit(brands, drinks, profile, check).results[0];
+  if (!before || !after) return null;
+  return (
+    <div className="grid gap-x-8 gap-y-10 md:grid-cols-2">
+      <div>
+        <p className="mb-3 text-lg font-bold">AI가 많이 추천한 카페부터 보면</p>
+        <TopResult result={before} catalog={catalog} />
+      </div>
+      <div>
+        <p className="mb-3 text-lg font-bold">아까 마신 거까지 반영하면</p>
+        <TopResult result={after} catalog={catalog} />
+      </div>
+    </div>
+  );
 }

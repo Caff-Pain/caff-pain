@@ -16,7 +16,7 @@ const next = "inline-flex min-h-11 items-center font-bold underline underline-of
 // 여섯 조건을 한 줄 표로 보여 준다
 function Checks({ checks }: { checks: Check[] }) {
   return (
-    <ul className="grid grid-cols-3 gap-px border-y border-line bg-line md:grid-cols-6">
+    <ul className="grid grid-cols-3 gap-px border-b border-line bg-line @lg:grid-cols-6">
       {checks.map((c, i) => {
         const mark = MARKS[c.status];
         return (
@@ -54,20 +54,27 @@ export function TopResult({
   onDrink?: () => void;
 }) {
   const { brand, drink, checks, passed } = result;
+  const all = passed === checks.length;
   return (
-    <article className="overflow-hidden border-t-2 border-espresso">
-      <div className="flex items-center gap-4 py-5">
-        <DrinkIcon name={drink.name} temp={drink.temp} className="h-20 shrink-0" />
-        <div className="min-w-0 flex-1">
-          <h3 className="text-xl font-bold sm:text-2xl">{drink.name}</h3>
-          <p className="mt-0.5 text-mocha">
-            {brand.name}, <Mentions brand={brand} catalog={catalog} />
-          </p>
-        </div>
-        <p className="shrink-0 text-right">
-          <strong className="text-3xl font-bold tabular-nums">{passed}/6</strong>
-          <span className="block text-sm text-mocha">맞는 조건</span>
+    <article className="@container">
+      {/* 여섯 조건이 모두 맞을 때만 색이 바뀐다 */}
+      <div className={`grid items-center gap-x-8 gap-y-3 px-5 py-6 @lg:grid-cols-[auto_1fr] @lg:px-7 ${all ? "bg-tangerine" : "bg-butter"}`}>
+        <p className="leading-none">
+          <strong className="text-7xl font-extrabold tracking-tight tabular-nums @lg:text-8xl">
+            {passed}
+            <span className="text-4xl @lg:text-5xl">/{checks.length}</span>
+          </strong>
+          <span className="mt-2 block font-bold">{all ? "조건이 모두 맞아요" : "맞는 조건"}</span>
         </p>
+        <div className="flex min-w-0 items-center gap-4">
+          <DrinkIcon name={drink.name} temp={drink.temp} className="h-20 shrink-0" />
+          <div className="min-w-0">
+            <h3 className="text-xl font-bold @lg:text-2xl">{drink.name}</h3>
+            <p className="mt-0.5">
+              {brand.name}, <Mentions brand={brand} catalog={catalog} />
+            </p>
+          </div>
+        </div>
       </div>
       <Checks key={drink.id} checks={checks} />
       {onDrink && (
