@@ -17,11 +17,17 @@ const ICE = [
   { at: 0.72, turn: -5 },
 ];
 
+// 높아진 쪽이 그릴 수 있는 자리를 벗어나 잘리지 않게 수면의 기울기를 줄인다
+function slopeOf({ w, h }: Box, level: number, tilt: number): number {
+  const room = Math.max(0.06, ((1 - level) * h * 0.92) / (w / 2));
+  return Math.max(-room, Math.min(room, Math.tan(tilt)));
+}
+
 // 얼음은 수면을 따라 오르내리고 함께 기운다
-function afloat({ x, y, w, h }: Box, ice: number, i: number, level: number, tilt: number, wave: number[]): string {
+function afloat({ x, y, w, h }: Box, ice: number, i: number, level: number, slope: number, wave: number[]): string {
   const { at, turn } = ICE[i];
-  const top = y + h * (1 - level) + Math.tan(tilt) * (at - 0.5) * w - (wave[Math.round(at * POINTS)] ?? 0);
-  return `translate(${(x + at * w).toFixed(1)} ${(top + ice * 0.45).toFixed(1)}) rotate(${(turn + (tilt * 180) / Math.PI).toFixed(1)})`;
+  const top = y + h * (1 - level) + slope * (at - 0.5) * w - (wave[Math.round(at * POINTS)] ?? 0);
+  return `translate(${(x + at * w).toFixed(1)} ${(top + ice * 0.45).toFixed(1)}) rotate(${(turn + (Math.atan(slope) * 180) / Math.PI).toFixed(1)})`;
 }
 
 // 수면의 높이 목록으로 액체 모양을 그린다
@@ -63,10 +69,10 @@ export function Liquid({
   const draw = useCallback(() => {
     const s = now.current;
     const { box: b, ice: size } = goal.current;
-    const slope = Math.tan(s.tilt);
+    const slope = slopeOf(b, s.levels[1], s.tilt);
     paths[0].current?.setAttribute("d", shape(b, s.levels[0], slope, s.wave.map((n) => n * 0.5)));
     paths[1].current?.setAttribute("d", shape(b, s.levels[1], slope, s.wave));
-    cubes.current.forEach((el, i) => el?.setAttribute("transform", afloat(b, size, i, s.levels[1], s.tilt, s.wave)));
+    cubes.current.forEach((el, i) => el?.setAttribute("transform", afloat(b, size, i, s.levels[1], slope, s.wave)));
   }, [paths[0], paths[1]]);
 
   const step = useCallback(() => {

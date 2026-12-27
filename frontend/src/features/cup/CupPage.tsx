@@ -19,7 +19,7 @@ import { NextPours } from "./NextPours";
 import { useTilt } from "./useTilt";
 
 // 하루 목표를 나타내는 선의 높이. 위쪽은 넘쳤을 때 차오르는 자리다
-const LINE = 0.7;
+const LINE = 0.6;
 
 // 화면 전체가 오늘의 컵이 된다. /cup은 오늘 내 기록, /cup?d=음료,음료는 공유한 컵
 export function CupPage() {
@@ -77,10 +77,12 @@ function BigCup({ catalog }: { catalog: Catalog }) {
   return (
     <div className="bg-honey">
       <div className="relative flex min-h-[calc(100svh-4rem)] flex-col">
-        <div className="mx-auto w-full max-w-5xl px-5 pt-5 sm:px-8">
-          <h1 className="font-bold">{shared ? "이렇게 마신 날의 컵" : "오늘의 컵"}</h1>
-          <div className="mt-1">
-            <CupStatus fill={after} />
+        <div className="pointer-events-none absolute inset-x-0 top-0 z-10 mx-auto w-full max-w-5xl px-5 pt-5 sm:px-8">
+          <div className="w-fit bg-honey px-3 py-2 -ml-3">
+            <h1 className="font-bold">{shared ? "이렇게 마신 날의 컵" : "오늘의 컵"}</h1>
+            <div className="mt-1">
+              <CupStatus fill={after} />
+            </div>
           </div>
         </div>
         <Tank before={before.ratio} after={after.ratio} had={had.at(-1) ?? null} next={next} />
@@ -150,9 +152,9 @@ function Tank({ before, after, had, next }: { before: number; after: number; had
     return () => watch.disconnect();
   }, []);
   const color = drinkColor(had?.name ?? "");
-  const level = (n: number) => Math.min(n * LINE, 0.97);
+  const level = (n: number) => Math.min(n * LINE, 0.86);
   return (
-    <div ref={area} className="relative min-h-64 flex-1 overflow-hidden">
+    <div ref={area} className="relative min-h-96 flex-1 overflow-hidden">
       <svg viewBox={`0 0 ${size.w} ${size.h}`} preserveAspectRatio="none" className="absolute inset-0 size-full" aria-hidden="true">
         <Liquid
           box={{ x: 0, y: 0, ...size }}
@@ -163,7 +165,11 @@ function Tank({ before, after, had, next }: { before: number; after: number; had
           wake={wake}
         />
       </svg>
-      <div className="absolute inset-x-0 border-t-3 border-dashed border-espresso" style={{ top: `${(1 - LINE) * 100}%` }}>
+      {/* 밝은 바탕에서도, 진한 커피 위에서도 보이게 두 색으로 긋는다 */}
+      <div
+        className="absolute inset-x-0 h-[3px] bg-[repeating-linear-gradient(90deg,var(--color-espresso)_0_10px,#fff_10px_16px)]"
+        style={{ top: `${(1 - LINE) * 100}%` }}
+      >
         <span className="absolute right-3 -top-4 bg-espresso px-2 py-1 text-sm font-bold text-white">하루 목표</span>
       </div>
       {ask && (
