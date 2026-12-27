@@ -27,7 +27,10 @@ export function CatalogProvider({ initial, children }: { initial: Catalog | null
     const timer = setTimeout(() => setSlow(true), SLOW_MS);
     loadCatalog()
       .then(setCatalog, (e: unknown) => setError(errorText(e)))
-      .finally(() => clearTimeout(timer));
+      .finally(() => {
+        clearTimeout(timer);
+        setSlow(false);
+      });
   }, []);
   useEffect(load, [load]);
 
@@ -43,7 +46,18 @@ export function useCatalog(): CatalogState {
 // 자료가 오면 화면을 그리고, 그 전에는 상태를 알려 준다
 export function WithCatalog({ children }: { children: (catalog: Catalog) => ReactNode }) {
   const { catalog, error, slow, retry } = useCatalog();
-  if (catalog) return children(catalog);
+  if (catalog?.brands.length && catalog.drinks.length) return children(catalog);
+  if (catalog) {
+    return (
+      <div role="status" className="py-10">
+        <p className="font-bold">지금은 보여 드릴 카페와 음료가 없어요.</p>
+        <p className="mt-1 text-mocha">GenRank.com에서 새 측정이 나오는 중일 수 있어요. 잠시 뒤 다시 확인해 주세요.</p>
+        <Button className="mt-4" onClick={retry}>
+          다시 확인
+        </Button>
+      </div>
+    );
+  }
   return (
     <div role="status" className="py-10">
       {error ? (

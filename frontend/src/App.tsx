@@ -9,6 +9,7 @@ import { LoginPage } from "./features/auth/LoginPage";
 import { RequireAuth } from "./features/auth/RequireAuth";
 import { SignupPage } from "./features/auth/SignupPage";
 import { CatalogProvider } from "./features/catalog/CatalogContext";
+import { CatalogStatus } from "./features/catalog/CatalogStatus";
 import { BrandPage, BrandsPage, PickPage } from "./features/catalog/CatalogPages";
 import type { Catalog } from "./features/catalog/types";
 import { SettingsPage } from "./features/profile/SettingsPage";
@@ -36,6 +37,7 @@ export function App({ catalog }: { catalog: Catalog | null }) {
       </a>
       <Header />
       <main id="main" className="min-h-[60vh]">
+        <CatalogStatus />
         <Routes>
           <Route path="/" element={<HomePage />} />
           <Route path="/brands" element={<BrandsPage />} />

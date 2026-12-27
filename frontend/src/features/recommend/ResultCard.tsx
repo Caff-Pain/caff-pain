@@ -1,8 +1,11 @@
+import { type ReactNode, useState } from "react";
 import { Button } from "../../components/ui/Button";
 import { DrinkIcon } from "../../components/ui/DrinkIcon";
 import { amount } from "../catalog/format";
 import { Mentions } from "../catalog/GenRankLink";
 import type { Catalog } from "../catalog/types";
+import type { Allergen } from "../profile/types";
+import { OrderCard } from "./OrderCard";
 import type { Check, Result } from "./types";
 
 const MARKS = {
@@ -43,16 +46,44 @@ function Checks({ checks }: { checks: Check[] }) {
   );
 }
 
+// 결과를 본 다음에 할 일. 주문하고, 매장을 찾고, 마신 뒤에 기록한다
+export function NextSteps({ result, allergies, onDrink }: { result: Result; allergies: Allergen[]; onDrink: () => void }) {
+  const [ordering, setOrdering] = useState(false);
+  const { brand, drink } = result;
+  return (
+    <>
+      <div className="mt-4 grid gap-2 @sm:grid-cols-2">
+        <Button className="w-full" onClick={() => setOrdering(true)}>
+          주문할 때 보여 주기
+        </Button>
+        <Button variant="outline" className="w-full" onClick={onDrink}>
+          이걸 마셨어요
+        </Button>
+      </div>
+      <div className="flex flex-wrap gap-x-5 py-2">
+        <a href={`https://map.kakao.com/link/search/${encodeURIComponent(brand.name)}`} className={next}>
+          가까운 {brand.name} 찾기
+        </a>
+        <a href={drink.url} className={next}>
+          공식 메뉴에서 확인
+        </a>
+      </div>
+      <OrderCard
+        result={result}
+        allergies={allergies}
+        open={ordering}
+        onClose={() => setOrdering(false)}
+        onDrink={() => {
+          setOrdering(false);
+          onDrink();
+        }}
+      />
+    </>
+  );
+}
+
 // 맨 위에 놓는 첫 번째 결과
-export function TopResult({
-  result,
-  catalog,
-  onDrink,
-}: {
-  result: Result;
-  catalog: Catalog;
-  onDrink?: () => void;
-}) {
+export function TopResult({ result, catalog, children }: { result: Result; catalog: Catalog; children?: ReactNode }) {
   const { brand, drink, checks, passed } = result;
   const all = passed === checks.length;
   return (
@@ -77,17 +108,7 @@ export function TopResult({
         </div>
       </div>
       <Checks key={drink.id} checks={checks} />
-      {onDrink && (
-        <div className="flex flex-wrap items-center gap-x-5 gap-y-2 py-4">
-          <Button onClick={onDrink}>이걸 마셨어요</Button>
-          <a href={`https://map.kakao.com/link/search/${encodeURIComponent(brand.name)}`} className={next}>
-            가까운 {brand.name} 찾기
-          </a>
-          <a href={drink.url} className={next}>
-            공식 메뉴에서 확인
-          </a>
-        </div>
-      )}
+      {children}
     </article>
   );
 }

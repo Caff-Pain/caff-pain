@@ -9,12 +9,14 @@ import type { Account, Temp } from "../profile/types";
 import { DayReceipt } from "./DayReceipt";
 import { DrinkPicker } from "./DrinkPicker";
 import { byAiOrder, byFit, judge, remainingAfter, today } from "./recommend";
-import { ResultRow, TopResult } from "./ResultCard";
+import { NextSteps, ResultRow, TopResult } from "./ResultCard";
 import { WithCatalog } from "../catalog/CatalogContext";
 import { useChanges } from "../catalog/lastSeen";
 import { GenRankSource } from "../catalog/GenRankLink";
 import type { Brand, Catalog, Drink } from "../catalog/types";
 import { BrandFit } from "./BrandFit";
+import { JustDrank } from "./JustDrank";
+import { NoResult } from "./NoResult";
 import { recentDrinks, useDay } from "./dayLog";
 import { WeekLog } from "./WeekLog";
 
@@ -50,6 +52,13 @@ function Recommend({ account, catalog }: { account: Account; catalog: Catalog })
       judge(d, b, profile, remainingAfter(profile, consumed), { temp, maxSizeMl }, today());
     return { ai: byAiOrder(brands, drinks, check), fit: byFit(brands, drinks, profile, check) };
   }, [brands, consumed, drinks, maxSizeMl, profile, temp]);
+  // 방금 기록한 음료. 무엇이 달라졌는지 알리고, 잘못 눌렀으면 되돌린다
+  const [justDrank, setJustDrank] = useState<Drink | null>(null);
+  const drink = (d: Drink) => {
+    setConsumed([...consumed, d]);
+    setJustDrank(d);
+    setApplied(true);
+  };
   // 순서를 바꾼 뒤에만 움직임을 넣는다. 처음 열 때는 바로 보여 준다
   const [switched, setSwitched] = useState(false);
   const results = applied ? fit.results : ai;
@@ -58,7 +67,11 @@ function Recommend({ account, catalog }: { account: Account; catalog: Catalog })
   const [top, ...rest] = results;
   // 반영하기 전에 맨 위에 있던 음료. 무엇이 달라졌는지 견줘 본다
   const before = applied && ai[0]?.drink.id !== top?.drink.id ? ai[0] : undefined;
-  const picker = <DrinkPicker brands={brands} drinks={drinks} recent={recent} onPick={(d) => setConsumed([...consumed, d])} />;
+  const add = (d: Drink) => {
+    setConsumed([...consumed, d]);
+    setJustDrank(null);
+  };
+  const picker = <DrinkPicker brands={brands} drinks={drinks} recent={recent} onPick={add} />;
   const watchesSugar = profile.health.diabetes !== "none" && profile.health.diabetes !== "no_answer";
 
   return (
@@ -91,7 +104,10 @@ function Recommend({ account, catalog }: { account: Account; catalog: Catalog })
             consumed={consumed}
             profile={profile}
             remaining={remaining}
-            onRemove={(i) => setConsumed(consumed.filter((_, n) => n !== i))}
+            onRemove={(i) => {
+              setConsumed(consumed.filter((_, n) => n !== i));
+              setJustDrank(null);
+            }}
           />
           {consumed.length ? (
             // 이미 골랐으면 접어 둬서 휴대폰에서도 결과가 바로 보이게 한다
@@ -160,6 +176,14 @@ function Recommend({ account, catalog }: { account: Account; catalog: Catalog })
               <h2 className="mt-8 mb-3 text-xl font-bold" aria-live="polite">
                 {applied ? "나에게 맞는 순서" : "AI가 많이 추천한 카페 순서"}
               </h2>
+              <JustDrank
+                drink={justDrank}
+                remaining={remaining}
+                onUndo={() => {
+                  setConsumed(consumed.slice(0, -1));
+                  setJustDrank(null);
+                }}
+              />
               {top ? (
                 <>
                   {before && (
@@ -169,12 +193,9 @@ function Recommend({ account, catalog }: { account: Account; catalog: Catalog })
                       {before.passed}개였어요.
                     </p>
                   )}
-                  <TopResult
-                    key={`top-${applied}`}
-                    result={top}
-                    catalog={catalog}
-                    onDrink={() => setConsumed([...consumed, top.drink])}
-                  />
+                  <TopResult key={`top-${applied}`} result={top} catalog={catalog}>
+                    <NextSteps result={top} allergies={profile.health.allergies} onDrink={() => drink(top.drink)} />
+                  </TopResult>
                   <ul key={`rest-${applied}`} className="mt-3">
                     {rest.map((r, i) => (
                       <ResultRow key={r.drink.id} result={r} order={switched ? i + 1 : undefined} />
@@ -182,9 +203,7 @@ function Recommend({ account, catalog }: { account: Account; catalog: Catalog })
                   </ul>
                 </>
               ) : (
-                <Notice kind="warn">
-                  피할 성분을 빼고 나니 추천할 음료가 없어요. 물이나 무가당 차를 고르고, 성분은 매장에 확인해 주세요.
-                </Notice>
+                <NoResult excluded={excluded} />
               )}
               {excluded.length > 0 && (
                 <details className="mt-4 rounded border border-[#c9b5ab] px-4">

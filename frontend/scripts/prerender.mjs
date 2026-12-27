@@ -66,6 +66,8 @@ async function write(file, html) {
 const fileOf = (path) => (path === "/" ? "index.html" : `${path.slice(1)}.html`);
 
 const catalog = await getCatalog();
+// 빈 자료로 화면을 만들지 않는다. 여기서 멈추면 지금 배포된 화면이 그대로 남는다
+if (!catalog.brands.length || !catalog.drinks.length) throw new Error("카페나 음료 자료가 비어 있어요");
 const data = JSON.stringify(catalog).replaceAll("<", "\\u003c");
 const full = (path, headHtml) =>
   template
