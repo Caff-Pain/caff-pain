@@ -9,7 +9,7 @@ export function Mentions({ brand, catalog }: { brand: Brand; catalog: Catalog })
   const text = `AI ${catalog.aiTotal}곳 중 ${brand.aiMentions}곳이 언급`;
   return brand.url ? (
     <a href={brand.url} className={link}>
-      {text}
+      {text}, GenRank.com에서 보기
     </a>
   ) : (
     <span>{text}</span>

@@ -91,6 +91,12 @@ export function publicPages({ brands, drinks, answers }: Catalog): PageMeta[] {
       image: og("faq"),
     },
     {
+      path: "/states",
+      title: withSite("자료가 없거나 늦을 때"),
+      description: "새 자료를 받지 못했거나, 응답이 늦거나, 결과가 비었을 때 화면에 나오는 안내와 다음에 할 일을 미리 볼 수 있어요.",
+      image: og("faq"),
+    },
+    {
       path: "/contact",
       title: withSite("문의"),
       description: "틀린 음료 정보나 추가하고 싶은 카페를 알려 주세요.",

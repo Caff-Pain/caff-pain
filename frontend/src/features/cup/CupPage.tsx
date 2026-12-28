@@ -82,10 +82,10 @@ function BigCup({ catalog }: { catalog: Catalog }) {
   const recordable = shared || cupIds.join() !== saved.join();
 
   return (
-    <div ref={cupRef} className="flex min-h-[calc(100svh-4rem-1px)] scroll-mt-16 flex-col md:flex-row">
+    <div ref={cupRef} className="cup-screen">
       <h1 className="sr-only">{shared ? "이렇게 마신 날의 컵" : "오늘의 컵"}</h1>
       <CupStatus fill={after} goal={goal} />
-      <div className="flex flex-1 flex-col bg-honey pb-3 md:pb-8">
+      <div className="cup-stage">
         <div className="relative min-h-52 flex-1">
           <Glass after={after} drink={next ?? had.at(-1) ?? null} angle={angle} wake={wake} />
           {ask && had.length > 0 && (
@@ -100,8 +100,8 @@ function BigCup({ catalog }: { catalog: Catalog }) {
         </div>
         <Amounts fill={after} goal={goal} className="flex flex-wrap justify-center gap-x-6 text-base md:text-xl" />
       </div>
-      <div className="bg-butter md:flex md:w-[27rem] md:items-center lg:w-[32rem]">
-        <div className="mx-auto w-full max-w-5xl px-5 py-3 sm:px-8">
+      <div className="cup-pick">
+        <div className="w-full">
           {denied && (
             <p role="status" className="mb-3 text-sm">
               기울기를 읽지 못했어요. 컵은 그대로 쓸 수 있어요. 다시 켜려면 새로고침한 뒤 허용을 눌러 주세요.
@@ -128,11 +128,10 @@ function BigCup({ catalog }: { catalog: Catalog }) {
                 }}
               />
             ) : (
-              <ul className="grid grid-cols-2 gap-2">
+              <ul className="drinks">
                 {find(START_DRINKS).map((d) => (
                   <li key={d.id}>
                     <DrinkTile
-                      className="h-full"
                       drink={d}
                       note={catalog.brands.find((b) => b.id === d.brandId)?.name}
                       on={d.id === had[0]?.id}

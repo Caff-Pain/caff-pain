@@ -12,6 +12,7 @@ import { SignupPage } from "./features/auth/SignupPage";
 import { CatalogProvider } from "./features/catalog/CatalogContext";
 import { CatalogStatus } from "./features/catalog/CatalogStatus";
 import { BrandPage, BrandsPage, PickPage } from "./features/catalog/CatalogPages";
+import { StatesPage } from "./features/catalog/StatesPage";
 import type { Catalog } from "./features/catalog/types";
 import { CupPage } from "./features/cup/CupPage";
 import { SettingsPage } from "./features/profile/SettingsPage";
@@ -52,6 +53,7 @@ export function App({ catalog }: { catalog: Catalog | null }) {
           <Route path="/about" element={<AboutPage />} />
           <Route path="/criteria" element={<CriteriaPage />} />
           <Route path="/faq" element={<FaqPage />} />
+          <Route path="/states" element={<StatesPage />} />
           <Route path="/contact" element={<ContactPage />} />
           <Route path="/terms" element={<TermsPage />} />
           <Route path="/privacy" element={<PrivacyPage />} />

@@ -8,11 +8,11 @@ React, TypeScript, Tailwind CSS, Vite를 씁니다. AI 추천 데이터 출처: 
 Node.js 20.19 이상 또는 22.12 이상이 필요합니다. 백엔드를 먼저 켭니다.
 
 ```bash
-npm install
+npm ci
 npm run dev
 ```
 
-브라우저에서 http://localhost:5173 을 엽니다. `npm run typecheck`는 타입 검사입니다.
+브라우저에서 http://localhost:5173 을 엽니다. `npm run typecheck`는 타입과 저장소 README를 검사합니다.
 
 ## 빌드
 
@@ -21,7 +21,7 @@ npm run build
 npm run preview
 ```
 
-http://localhost:5173 에서 배포될 결과를 확인합니다. 빌드할 때 백엔드에서 음료 자료를 받아 페이지마다 내용이 든 HTML, `sitemap.xml`, `robots.txt`를 만들기 때문에 백엔드가 켜져 있어야 합니다.
+http://localhost:5173 에서 배포될 결과를 확인합니다. 빌드할 때 백엔드에서 음료 자료를 받아 페이지마다 내용이 든 HTML, `sitemap.xml`, `robots.txt`를 만들기 때문에 백엔드가 켜져 있어야 합니다. 마지막에 `scripts/check.mjs`가 README와 모든 페이지에 빠진 것이 없는지 확인하고, 빠졌으면 멈춥니다.
 
 | 환경 변수 | 내용 | 넣지 않으면 |
 | --- | --- | --- |
@@ -37,6 +37,8 @@ http://localhost:5173 에서 배포될 결과를 확인합니다. 빌드할 때 
 | 백엔드가 부르는 GenRank API v2 | 쓰는 곳 |
 | --- | --- |
 | `GET /categories/places-cafes/matrix?language=ko&limit=50` | 카페마다 언급한 AI 수, 측정 주, 추천 순서 |
+| `GET /categories/places-cafes/questions?language=ko` | 커피를 물은 질문 고르기 |
+| `GET /questions/results?slugs=...&language=ko` | AI 답변 원문에서 낱말 세기 |
 
 AI 추천에 다섯 카페 공식 메뉴의 당류, 카페인, 알레르기 정보를 합쳐, AI가 많이 추천한 카페와 지금 나에게 맞는 음료가 있는 카페가 얼마나 다른지 보여 줍니다.
 
@@ -47,16 +49,13 @@ src/
 ├─ api/          백엔드 통신
 ├─ components/   여러 화면이 함께 쓰는 틀과 부품
 ├─ features/
+│  ├─ after/     한 잔이 지운 메뉴
+│  ├─ answers/   AI가 안 한 말
 │  ├─ auth/      로그인, 회원가입, 체험
-│  ├─ catalog/   카페별, 조건별 음료와 GenRank 출처
+│  ├─ catalog/   카페별, 조건별 음료, GenRank 출처, 자료가 없거나 늦을 때의 안내
 │  ├─ cup/       오늘의 컵. 차오르고 넘치는 음료와 기울기 센서
 │  ├─ profile/   건강 정보, 목표, 설정, 탈퇴
 │  ├─ recommend/ 추천 화면과 계산 규칙
 │  └─ site/      홈, 소개, 추천 기준, Q&A, 문의, 약관
 └─ lib/          서비스 이름, 메뉴, 페이지별 검색 정보
 ```
-
-## 아직 남은 것
-
-- 문의 접수: 보내는 기능이 없습니다. 메일 주소는 `src/lib/site.ts`에 넣습니다.
-- 이용약관과 개인정보 처리방침: 초안입니다. 공개하기 전에 검토가 필요합니다.

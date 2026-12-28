@@ -16,12 +16,11 @@ export function NextPours({
 }) {
   const brand = (d: Drink) => catalog.brands.find((b) => b.id === d.brandId)?.name;
   return (
-    <ul className="grid grid-cols-2 gap-2">
+    <ul className="drinks">
       {pours.map(({ label, drink }, i) => (
         // 셋이면 마지막 하나는 한 줄을 다 쓴다
         <li key={drink.id} className={i === pours.length - 1 && i % 2 === 0 ? "col-span-2" : ""}>
           <DrinkTile
-            className="h-full"
             drink={drink}
             note={label.startsWith("같은") ? label : `${brand(drink)}, ${label}`}
             on={drink.id === next?.id}

@@ -22,6 +22,11 @@ export function Footer() {
               </li>
             ))}
             <li>
+              <Link to="/states" className={link}>
+                자료가 없거나 늦을 때
+              </Link>
+            </li>
+            <li>
               <Link to="/terms" className={link}>
                 이용약관
               </Link>
