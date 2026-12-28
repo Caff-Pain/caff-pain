@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router";
 import { Button, ButtonLink } from "../../components/ui/Button";
 import { DAY_GOAL, isKnown } from "../after/after";
@@ -6,13 +6,14 @@ import { found, totalAnswers } from "../answers/words";
 import { useCatalog } from "../catalog/CatalogContext";
 import { GenRankSource } from "../catalog/GenRankLink";
 import type { Catalog, Drink } from "../catalog/types";
-import { CupStatus, Meters } from "../cup/CupStatus";
+import { Amounts, CupStatus, Percents } from "../cup/CupStatus";
 import { DrinkTile } from "../cup/DrinkTile";
 import { fill, nextPours } from "../cup/fill";
 import { Glass } from "../cup/Glass";
 import { NextPours } from "../cup/NextPours";
 import { Steps } from "../cup/Steps";
 import { useSteps } from "../cup/useSteps";
+import { useTilt } from "../cup/useTilt";
 import { recentDrinks } from "./dayLog";
 import { useStart } from "./useStart";
 
@@ -52,16 +53,18 @@ function Pouring({ catalog, title, onStart }: { catalog: Catalog; title: React.R
   const [had, setHad] = useState<Drink | null>(null);
   const [next, setNext] = useState<Drink | null>(null);
 
+  const wake = useRef(() => {});
+  const { angle } = useTilt(wake);
   const { step, go, advance, showCup, nextRef, cupRef } = useSteps();
 
   const before = fill(had ? [had] : [], DAY_GOAL);
   const after = next && had ? fill([had, next], DAY_GOAL) : before;
   return (
-    <div className="grid flex-1 grid-cols-[1fr_auto] grid-rows-[auto_minmax(8.5rem,1fr)_auto] gap-x-3 gap-y-3 md:grid-cols-[1fr_22rem] md:grid-rows-[auto_auto_auto] md:gap-x-16 md:gap-y-8">
+    <div className="grid flex-1 grid-cols-[1fr_auto] grid-rows-[auto_minmax(9rem,1fr)_auto] gap-x-3 gap-y-3 md:grid-cols-[1fr_22rem] md:grid-rows-[auto_auto_auto] md:gap-x-16 md:gap-y-8">
       <div className="col-span-2 md:col-span-1">{title}</div>
       <div ref={cupRef} className="scroll-mt-20 self-center">
         {had ? (
-          <Meters fill={after} goal={DAY_GOAL} />
+          <Percents fill={after} goal={DAY_GOAL} />
         ) : (
           <>
             <p className="text-[clamp(1.15rem,6vw,1.9rem)] leading-[1.2] font-extrabold tracking-tight md:text-4xl">
@@ -73,8 +76,11 @@ function Pouring({ catalog, title, onStart }: { catalog: Catalog; title: React.R
           </>
         )}
       </div>
-      <div className="relative w-[42vw] max-w-44 md:max-w-none md:col-start-2 md:row-span-3 md:row-start-1 md:w-full md:self-center">
-        <Glass drink={next ?? had} before={before} after={after} className="absolute inset-0 size-full md:static" />
+      <div className="flex w-[42vw] max-w-44 flex-col md:col-start-2 md:row-span-3 md:row-start-1 md:w-full md:max-w-none">
+        <div className="relative min-h-28 flex-1">
+          <Glass after={after} drink={next ?? had} angle={angle} wake={wake} />
+        </div>
+        <Amounts fill={after} goal={DAY_GOAL} className="mx-auto text-[.8125rem] md:flex md:gap-6 md:text-base" />
       </div>
       <div className="col-span-2 md:col-span-1">
         <CupStatus fill={after} goal={DAY_GOAL} />
