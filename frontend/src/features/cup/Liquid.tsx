@@ -12,12 +12,8 @@ export interface Box {
 const POINTS = 40;
 const useBrowserLayout = typeof window === "undefined" ? useEffect : useLayoutEffect;
 
-// 얼음이 뜨는 자리(왼쪽 0, 오른쪽 1)와 기운 정도
-const ICE = [
-  { at: 0.3, turn: -14 },
-  { at: 0.52, turn: 9 },
-  { at: 0.72, turn: -5 },
-];
+// 얼음이 처음부터 기운 정도
+const TURN = -11;
 
 // 높아진 쪽이 그릴 수 있는 자리를 벗어나 잘리지 않게 수면의 기울기를 줄인다
 function slopeOf({ w, h }: Box, level: number, tilt: number): number {
@@ -26,11 +22,9 @@ function slopeOf({ w, h }: Box, level: number, tilt: number): number {
 }
 
 // 얼음은 수면을 따라 오르내리고 함께 기운다
-function afloat({ x, y, w, h }: Box, ice: number, i: number, level: number, slope: number, wave: number[], shift: number): string {
-  const turn = ICE[i].turn;
-  const at = ICE[i].at + shift;
+function afloat({ x, y, w, h }: Box, ice: number, at: number, level: number, slope: number, wave: number[]): string {
   const top = y + h * (1 - level) + slope * (at - 0.5) * w - (wave[Math.round(at * POINTS)] ?? 0);
-  return `translate(${(x + at * w).toFixed(1)} ${(top + ice * 0.45).toFixed(1)}) rotate(${(turn + (Math.atan(slope) * 180) / Math.PI).toFixed(1)})`;
+  return `translate(${(x + at * w).toFixed(1)} ${Math.min(top + ice * 0.45, y + h - ice * 0.6).toFixed(1)}) rotate(${(TURN + (Math.atan(slope) * 180) / Math.PI).toFixed(1)})`;
 }
 
 // 수면의 높이 목록으로 액체 모양을 그린다
@@ -45,22 +39,27 @@ function shape({ x, y, w, h }: Box, level: number, slope: number, wave: number[]
   return `M${left} ${bottom}V${top[0].split(" ")[1]}L${top.join("L")}H${right}V${bottom}Z`;
 }
 
-// 컵에 담긴 두 겹의 액체. 부으면 차오르며 출렁이고, 기울이면 수면이 수평을 지킨다
+// 컵의 반쪽에 담긴 두 겹의 액체. 부으면 차오르며 출렁이고, 기울이면 수면이 수평을 지킨다
 export function Liquid({
+  id,
   box,
   levels,
   colors,
   ice,
+  iceAt,
   angle,
   wake,
   label,
 }: {
+  // 한 그림 안에서 겹치지 않는 이름
+  id: string;
   box: Box;
   // 아까 마신 것까지의 높이, 다음 잔까지의 높이 (0~1)
   levels: [number, number];
-  colors: [string, string];
+  colors: readonly [string, string];
   // 얼음 한 변의 길이. 따뜻한 음료면 0
   ice: number;
+  iceAt: number;
   angle: RefObject<number>;
   // 기울기가 바뀌면 부르는 함수를 넣어 둔다
   wake: RefObject<() => void>;
@@ -69,24 +68,22 @@ export function Liquid({
 }) {
   const paths = [useRef<SVGPathElement>(null), useRef<SVGPathElement>(null)] as const;
   const clips = [useRef<SVGPathElement>(null), useRef<SVGPathElement>(null)] as const;
-  // 글이 있으면 얼음을 그 오른쪽으로 옮긴다
-  const shift = label ? 0.18 : 0;
-  const cubes = useRef<(SVGRectElement | null)[]>([]);
+  const cube = useRef<SVGRectElement>(null);
   const now = useRef({ levels: [...levels], tilt: 0, spin: 0, wave: Array<number>(POINTS + 1).fill(0), speed: Array<number>(POINTS + 1).fill(0) });
-  const goal = useRef({ box, levels, ice, shift });
-  goal.current = { box, levels, ice, shift };
+  const goal = useRef({ box, levels, ice, iceAt });
+  goal.current = { box, levels, ice, iceAt };
   const frame = useRef(0);
 
   const draw = useCallback(() => {
     const s = now.current;
-    const { box: b, ice: size, shift: right } = goal.current;
+    const { box: b, ice: size, iceAt: at } = goal.current;
     const slope = slopeOf(b, s.levels[1], s.tilt);
     const shapes = [shape(b, s.levels[0], slope, s.wave.map((n) => n * 0.5)), shape(b, s.levels[1], slope, s.wave)];
     shapes.forEach((d, i) => {
       paths[i].current?.setAttribute("d", d);
       clips[i].current?.setAttribute("d", d);
     });
-    cubes.current.forEach((el, i) => el?.setAttribute("transform", afloat(b, size, i, s.levels[1], slope, s.wave, right)));
+    cube.current?.setAttribute("transform", afloat(b, size, at, s.levels[1], slope, s.wave));
   }, [clips[0], clips[1], paths[0], paths[1]]);
 
   const step = useCallback(() => {
@@ -144,34 +141,33 @@ export function Liquid({
   );
 
   return (
-    <>
+    <g clipPath={`url(#half-${id})`}>
+      <clipPath id={`half-${id}`}>
+        <rect x={box.x} y={box.y - box.h} width={box.w} height={box.h * 2} />
+      </clipPath>
       <path ref={paths[1]} d={shape(box, levels[1], 0, [])} fill={colors[1]} />
       <path ref={paths[0]} d={shape(box, levels[0], 0, [])} fill={colors[0]} stroke="#fff" strokeOpacity=".7" strokeWidth="2" />
-      {ice > 0 &&
-        ICE.map((cube, i) => (
-          <rect
-            key={cube.at}
-            ref={(el) => {
-              cubes.current[i] = el;
-            }}
-            x={-ice / 2}
-            y={-ice / 2}
-            width={ice}
-            height={ice}
-            rx={ice * 0.12}
-            fill="#fff"
-            fillOpacity=".5"
-            stroke="#fff"
-            strokeWidth="2"
-            transform={afloat(box, ice, i, levels[1], 0, [], shift)}
-          />
-        ))}
+      {ice > 0 && (
+        <rect
+          ref={cube}
+          x={-ice / 2}
+          y={-ice / 2}
+          width={ice}
+          height={ice}
+          rx={ice * 0.12}
+          fill="#fff"
+          fillOpacity=".5"
+          stroke="#fff"
+          strokeWidth="2"
+          transform={afloat(box, ice, iceAt, levels[1], 0, [])}
+        />
+      )}
       {label && (
         <>
           <g fill="#24130e">{label}</g>
           {[1, 0].map((i) => (
-            <g key={i} clipPath={`url(#liquid-${i})`}>
-              <clipPath id={`liquid-${i}`}>
+            <g key={i} clipPath={`url(#liquid-${id}-${i})`}>
+              <clipPath id={`liquid-${id}-${i}`}>
                 <path ref={clips[i]} d={shape(box, levels[i], 0, [])} />
               </clipPath>
               <g fill={inkOn(colors[i])}>{label}</g>
@@ -179,6 +175,6 @@ export function Liquid({
           ))}
         </>
       )}
-    </>
+    </g>
   );
 }

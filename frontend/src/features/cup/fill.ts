@@ -3,9 +3,10 @@ import { round1 } from "../catalog/format";
 import type { Catalog, Drink } from "../catalog/types";
 
 export interface Fill {
-  // 하루 목표를 1로 본 높이. 당류와 카페인 중 더 많이 찬 쪽이다
+  // 하루 목표를 1로 본 양
+  ratios: { caffeine: number; sugar: number };
+  // 둘 중 더 많이 찬 쪽
   ratio: number;
-  by: "당류" | "카페인";
   sugarG: number;
   caffeineMg: number;
   // 하루 목표를 넘은 양. "카페인 36 mg"
@@ -24,8 +25,8 @@ export function fill(drinks: Drink[], goal: Goal): Fill {
   if (caffeine > 1) over.push(`카페인 ${round1(caffeineMg - goal.caffeineMg)} mg`);
   if (sugar > 1) over.push(`당류 ${round1(sugarG - goal.sugarG)} g`);
   return {
+    ratios: { caffeine, sugar },
     ratio: Math.max(sugar, caffeine),
-    by: sugar > caffeine ? "당류" : "카페인",
     sugarG,
     caffeineMg,
     over,

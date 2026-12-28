@@ -6,7 +6,7 @@ import { found, totalAnswers } from "../answers/words";
 import { useCatalog } from "../catalog/CatalogContext";
 import { GenRankSource } from "../catalog/GenRankLink";
 import type { Catalog, Drink } from "../catalog/types";
-import { CupStatus, say, used } from "../cup/CupStatus";
+import { CupStatus, Meters } from "../cup/CupStatus";
 import { DrinkTile } from "../cup/DrinkTile";
 import { fill, nextPours } from "../cup/fill";
 import { Glass } from "../cup/Glass";
@@ -56,22 +56,28 @@ function Pouring({ catalog, title, onStart }: { catalog: Catalog; title: React.R
 
   const before = fill(had ? [had] : [], DAY_GOAL);
   const after = next && had ? fill([had, next], DAY_GOAL) : before;
-  const [big, small] = had ? say(after) : ["아까 뭐", "마셨어요?"];
   return (
     <div className="grid flex-1 grid-cols-[1fr_auto] grid-rows-[auto_minmax(8.5rem,1fr)_auto] gap-x-3 gap-y-3 md:grid-cols-[1fr_22rem] md:grid-rows-[auto_auto_auto] md:gap-x-16 md:gap-y-8">
       <div className="col-span-2 md:col-span-1">{title}</div>
       <div ref={cupRef} className="scroll-mt-20 self-center">
-        <p className="text-[clamp(1.15rem,6vw,1.9rem)] leading-[1.2] font-extrabold tracking-tight whitespace-nowrap tabular-nums md:text-4xl">
-          <span className="block">{big}</span>
-          <span className="block">{small}</span>
-        </p>
-        <p className="mt-2 text-sm">{had ? used(after) : "누르면 컵에 부어요"}</p>
+        {had ? (
+          <Meters fill={after} goal={DAY_GOAL} />
+        ) : (
+          <>
+            <p className="text-[clamp(1.15rem,6vw,1.9rem)] leading-[1.2] font-extrabold tracking-tight md:text-4xl">
+              아까 뭐
+              <br />
+              마셨어요?
+            </p>
+            <p className="mt-2 text-sm">누르면 컵에 부어요</p>
+          </>
+        )}
       </div>
       <div className="relative w-[42vw] max-w-44 md:max-w-none md:col-start-2 md:row-span-3 md:row-start-1 md:w-full md:self-center">
-        <Glass had={had} next={next} before={before} after={after} className="absolute inset-0 size-full md:static" />
+        <Glass drink={next ?? had} before={before} after={after} className="absolute inset-0 size-full md:static" />
       </div>
       <div className="col-span-2 md:col-span-1">
-        <CupStatus fill={after} />
+        <CupStatus fill={after} goal={DAY_GOAL} />
         <Steps step={step} had={had?.name ?? null} next={next?.name ?? null} onStep={go} nextRef={nextRef} />
         <div key={step} className={had ? "animate-rise" : ""}>
           {had && step === "next" ? (
