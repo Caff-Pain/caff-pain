@@ -117,5 +117,7 @@ export const APP_PAGES = [
   { path: "/login/callback", title: withSite("로그인") },
   { path: "/signup", title: withSite("회원가입") },
   { path: "/app", title: withSite("내 추천") },
+  { path: "/app/next", title: withSite("내 추천") },
+  { path: "/app/week", title: withSite("내 추천") },
   { path: "/app/settings", title: withSite("설정") },
 ];

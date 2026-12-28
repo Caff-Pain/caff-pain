@@ -4,7 +4,7 @@ import { useCatalog } from "./CatalogContext";
 import { weeks } from "./format";
 
 // 음료 자료를 쓰는 화면
-const USES_DATA = /^\/($|app$|after|answers|brands|picks)/;
+const USES_DATA = /^\/($|app$|app\/next|app\/week|after|answers|brands|picks)/;
 
 // 저장해 둔 자료를 보여 주는 동안, 새 자료를 받지 못했거나 늦어지면 알려 준다
 export function CatalogStatus() {

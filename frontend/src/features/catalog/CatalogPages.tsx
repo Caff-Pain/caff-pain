@@ -1,6 +1,7 @@
 import { Link, useParams } from "react-router";
 import { Page } from "../../components/layout/Page";
 import { ButtonLink } from "../../components/ui/Button";
+import { Slides } from "../../components/ui/Slides";
 import { NotFoundPage } from "../site/InfoPages";
 import { WithCatalog } from "./CatalogContext";
 import { DrinkSearch } from "./DrinkSearch";
@@ -15,7 +16,14 @@ export function BrandsPage() {
     <Page title="카페별 음료" lead="AI가 추천한 카페의 당류, 카페인, 알레르기 정보를 공식 메뉴에서 옮겼어요.">
       <WithCatalog>
         {(catalog) => (
-          <>
+          <Slides
+            label="카페별 음료"
+            slides={[
+              {
+                id: "cafes",
+                title: "카페로 찾기",
+                content: (
+                  <>
             <DrinkSearch catalog={catalog} />
             <ul className="border-t border-line">
               {catalog.brands.map((b) => {
@@ -51,8 +59,14 @@ export function BrandsPage() {
             <div className="mt-4">
               <GenRankSource catalog={catalog} />
             </div>
-            <h2 className="mt-14 text-xl font-bold">조건으로 찾기</h2>
-            <ul className="mt-3 border-t border-line">
+                  </>
+                ),
+              },
+              {
+                id: "picks",
+                title: "조건으로 찾기",
+                content: (
+            <ul className="-mt-6">
               {PICKS.map((p) => (
                 <li key={p.id} className="flex flex-wrap items-baseline justify-between gap-x-6 border-b border-line py-4">
                   <Link to={`/picks/${p.id}`} className="font-bold underline underline-offset-4">
@@ -64,7 +78,10 @@ export function BrandsPage() {
                 </li>
               ))}
             </ul>
-          </>
+                ),
+              },
+            ]}
+          />
         )}
       </WithCatalog>
     </Page>

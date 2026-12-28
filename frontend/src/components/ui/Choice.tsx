@@ -19,16 +19,19 @@ export function RadioGroup<T extends string>({
   value,
   options,
   onChange,
+  compact = false,
 }: {
   name: string;
   value: T;
   options: { value: T; label: string }[];
   onChange: (value: T) => void;
+  // 한 줄을 똑같이 나눠 쓴다
+  compact?: boolean;
 }) {
   return (
-    <div className="flex flex-wrap gap-2">
+    <div className={compact ? "grid grid-flow-col auto-cols-fr gap-1.5" : "flex flex-wrap gap-2"}>
       {options.map((o) => (
-        <label key={o.value} className={look}>
+        <label key={o.value} className={`${look} ${compact ? "justify-center px-0.5! text-[clamp(.75rem,3.6vw,.9375rem)] whitespace-nowrap" : ""}`}>
           <input
             type="radio"
             name={name}

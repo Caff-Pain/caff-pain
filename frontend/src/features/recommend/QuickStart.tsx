@@ -18,7 +18,7 @@ import { recentDrinks } from "./dayLog";
 import { useStart } from "./useStart";
 
 // 처음 고를 수 있게 놓아 두는 음료. 카페마다 하나씩
-export const START_DRINKS = ["twosome-04", "starbucks-11", "mega-07", "compose-06"];
+export const START_DRINKS = ["paik-01", "twosome-04", "starbucks-11", "mega-07"];
 
 // 첫 화면. 마신 음료를 누르면 컵이 차고, 다음 잔을 부으면 넘치는지 바로 보인다
 export function QuickStart() {
@@ -35,14 +35,14 @@ export function QuickStart() {
   return (
     <>
       {title}
-      <Button className="mt-6" onClick={() => start()}>
+      <Button className="mt-6" onClick={() => start("pick")}>
         추천 보기
       </Button>
     </>
   );
 }
 
-function Pouring({ catalog, title, onStart }: { catalog: Catalog; title: React.ReactNode; onStart: (id?: string) => void }) {
+function Pouring({ catalog, title, onStart }: { catalog: Catalog; title: React.ReactNode; onStart: ReturnType<typeof useStart> }) {
   const { brands, drinks, answers } = catalog;
   // 미리 만든 HTML과 같게 그린 다음에 최근에 마신 음료를 앞에 둔다
   const [recent, setRecent] = useState<string[]>([]);
@@ -121,11 +121,11 @@ function Pouring({ catalog, title, onStart }: { catalog: Catalog; title: React.R
             화면을 컵으로 쓰기
           </ButtonLink>
           {had ? (
-            <Button className="px-1!" onClick={() => onStart(had.id)}>
+            <Button className="px-1!" onClick={() => onStart("next", [had.id])}>
               맞는 다음 잔 찾기
             </Button>
           ) : (
-            <Button variant="outline" className="px-1!" onClick={() => onStart()}>
+            <Button variant="outline" className="px-1!" onClick={() => onStart("pick")}>
               다른 음료 찾기
             </Button>
           )}

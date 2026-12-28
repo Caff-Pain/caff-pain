@@ -11,8 +11,8 @@ export const GUEST: Account = {
     health: { diabetes: "no_answer", conditions: [], pregnancy: "no_answer", allergies: ["우유"] },
     sugarGoalG: 50,
     caffeineGoalMg: 200,
-    temp: "hot",
-    maxSizeMl: 355,
+    temp: "ice",
+    maxSizeMl: null,
   },
 };
 

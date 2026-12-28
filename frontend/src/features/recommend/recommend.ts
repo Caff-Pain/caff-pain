@@ -19,9 +19,10 @@ export interface Remaining {
 // 사용자가 있는 곳의 오늘 날짜 (YYYY-MM-DD)
 export const today = () => new Date().toLocaleDateString("sv-SE");
 
-// 확인한 지 14일이 지난 수치는 믿지 않는다
-export function isStale(checkedAt: string, date: string): boolean {
-  return (Date.parse(date) - Date.parse(checkedAt)) / 864e5 > STALE_DAYS;
+// 확인한 지 14일이 넘은 수치는 계산에 쓰되, 며칠 지났는지 결과 옆에 알린다
+export function daysOld(checkedAt: string, date: string): number | null {
+  const days = Math.floor((Date.parse(date) - Date.parse(checkedAt)) / 864e5);
+  return days > STALE_DAYS ? days : null;
 }
 
 // 하루 목표에서 아까 마신 음료를 뺀 양. 목표가 없으면 null
@@ -33,14 +34,13 @@ export function remainingAfter(profile: Profile, consumed: Drink[]): Remaining {
   };
 }
 
-function limitCheck(label: string, used: number | null, unit: string, limit: number | null, stale: boolean): Check {
+function limitCheck(label: string, used: number | null, unit: string, limit: number | null): Check {
   const value = amount(used, unit);
-  if (stale) return { label, status: "unknown", value: "다시 확인 필요" };
   if (used === null || limit === null) return { label, status: "unknown", value };
   return { label, status: used <= Math.max(limit, 0) ? "pass" : "fail", value };
 }
 
-function allergyCheck(drink: Drink, avoid: Allergen[], stale: boolean): Check {
+function allergyCheck(drink: Drink, avoid: Allergen[]): Check {
   const label = "알레르기";
   if (!avoid.length) return { label, status: "pass", value: "피할 성분 없음" };
   if (drink.allergens === null) return { label, status: "unknown", value: "정보 없음" };
@@ -48,7 +48,6 @@ function allergyCheck(drink: Drink, avoid: Allergen[], stale: boolean): Check {
   if (included.length) return { label, status: "fail", value: `${included.join(", ")} 포함` };
   const mixed = avoid.filter((a) => drink.mayContain.includes(a));
   if (mixed.length) return { label, status: "fail", value: `${mixed.join(", ")} 섞일 수 있음` };
-  if (stale) return { label, status: "unknown", value: "다시 확인 필요" };
   return { label, status: "pass", value: "표시에 없음" };
 }
 
@@ -61,11 +60,10 @@ export function judge(
   wish: Wish,
   date: string,
 ): Result {
-  const stale = isStale(drink.checkedAt, date);
   const checks: Check[] = [
-    limitCheck("당류", drink.sugarG, "g", remaining.sugarG, stale),
-    limitCheck("카페인", drink.caffeineMg, "mg", remaining.caffeineMg, stale),
-    allergyCheck(drink, profile.health.allergies, stale),
+    limitCheck("당류", drink.sugarG, "g", remaining.sugarG),
+    limitCheck("카페인", drink.caffeineMg, "mg", remaining.caffeineMg),
+    allergyCheck(drink, profile.health.allergies),
     {
       label: "온도",
       status: wish.temp === "any" || wish.temp === drink.temp ? "pass" : "fail",
@@ -82,10 +80,10 @@ export function judge(
       value: brand.aiMentions > 0 ? "추천함" : "언급 없음",
     },
   ];
-  return { brand, drink, checks, passed: checks.filter((c) => c.status === "pass").length };
+  return { brand, drink, checks, passed: checks.filter((c) => c.status === "pass").length, daysOld: daysOld(drink.checkedAt, date) };
 }
 
-// 바꾸기 전: AI가 많이 언급한 순서대로 브랜드의 첫 음료
+// AI가 많이 언급한 순서대로 브랜드의 첫 음료
 export function byAiOrder(brands: Brand[], drinks: Drink[], check: (d: Drink, b: Brand) => Result): Result[] {
   return [...brands]
     .sort((a, b) => b.aiMentions - a.aiMentions)
@@ -95,7 +93,7 @@ export function byAiOrder(brands: Brand[], drinks: Drink[], check: (d: Drink, b:
     });
 }
 
-// 바꾼 뒤: 나에게 맞는 순서대로 브랜드마다 한 잔
+// 나에게 맞는 순서대로 브랜드마다 한 잔
 export function byFit(
   brands: Brand[],
   drinks: Drink[],

@@ -59,7 +59,7 @@ export function App({ catalog }: { catalog: Catalog | null }) {
           <Route path="/login/callback" element={<CallbackPage />} />
           <Route path="/signup" element={<SignupPage />} />
           <Route
-            path="/app"
+            path="/app/:tab?"
             element={
               <RequireAuth>
                 <RecommendPage />

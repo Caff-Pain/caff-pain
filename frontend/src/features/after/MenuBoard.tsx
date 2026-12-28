@@ -1,5 +1,7 @@
+import { useState } from "react";
 import { Mentions } from "../catalog/GenRankLink";
 import type { Catalog, Drink } from "../catalog/types";
+import { shortName } from "../catalog/format";
 import { countLeft, type Goal, isKnown, type State, stateAfter } from "./after";
 
 const LOOK: Record<State, string> = {
@@ -27,11 +29,13 @@ export function MenuBoard({
 }) {
   const { brands, drinks } = catalog;
   const left = countLeft(first, drinks, goal);
+  // 휴대폰에서는 한 카페씩 본다. 넓은 화면에서는 모두 펼친다
+  const [open, setOpen] = useState(first?.brandId ?? brands[0]?.id);
   const firstBrand = brands.find((b) => b.id === first?.brandId);
 
   return (
     <div className="on-dark bg-espresso text-white">
-      <div className="sticky top-16 z-10 flex items-center justify-between gap-4 border-b border-white/25 bg-espresso px-4 py-3 sm:px-7">
+      <div className="flex items-center justify-between gap-4 border-b border-white/25 bg-espresso px-4 py-3 sm:px-7">
         <p className="min-w-0 leading-snug">
           {first ? (
             <>
@@ -50,16 +54,30 @@ export function MenuBoard({
           개 남음
         </p>
       </div>
-      <div className="grid grid-cols-2 gap-x-4 gap-y-7 px-4 py-6 sm:gap-x-8 sm:px-7 md:grid-cols-3 lg:grid-cols-5">
+      <div className="grid grid-flow-col auto-cols-fr gap-1 px-2 pt-3 md:hidden">
+        {brands.map((brand) => (
+          <button
+            key={brand.id}
+            type="button"
+            aria-pressed={brand.id === open}
+            onClick={() => setOpen(brand.id)}
+            className={`flex min-h-14 flex-col items-center justify-between rounded px-0.5 py-1.5 text-center text-xs leading-tight press ${brand.id === open ? "bg-honey text-espresso" : "bg-white/10"}`}
+          >
+            {shortName(brand.name)}
+            <span className="font-bold tabular-nums">{countLeft(first, drinks.filter((d) => d.brandId === brand.id), goal)}개</span>
+          </button>
+        ))}
+      </div>
+      <div className="grid gap-x-8 gap-y-7 px-4 py-5 sm:px-7 md:grid-cols-3 md:py-6 lg:grid-cols-5">
         {brands.map((brand) => {
           const own = drinks.filter((d) => d.brandId === brand.id);
           return (
-            <section key={brand.id} aria-label={brand.name}>
+            <section key={brand.id} aria-label={brand.name} className={brand.id === open ? "" : "hidden md:block"}>
               <h3 className="text-lg font-bold">{brand.name}</h3>
               <p className="mb-2 text-sm text-apricot [&_a]:hover:text-honey">
                 <Mentions brand={brand} catalog={catalog} />
               </p>
-              <ul>
+              <ul className="max-md:grid max-md:grid-cols-2 max-md:gap-x-5">
                 {own.map((d, i) => {
                   const state = stateAfter(first, d, goal);
                   const picked = d.id === first?.id;

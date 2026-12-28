@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useNavigate, useParams } from "react-router";
 import { Page } from "../../components/layout/Page";
 import { RadioGroup } from "../../components/ui/Choice";
+import { Slides } from "../../components/ui/Slides";
 import { WithCatalog } from "../catalog/CatalogContext";
 import { amount } from "../catalog/format";
 import { GenRankSource } from "../catalog/GenRankLink";
@@ -38,22 +39,35 @@ function After({ catalog, id }: { catalog: Catalog; id?: string }) {
           : `마신 음료를 누르면, 그 한 잔 때문에 하루 목표를 넘게 되는 음료를 메뉴판에서 지워요. 지금은 ${total}개 중 ${left}개가 남아 있어요.`
       }
     >
-      <div className="mb-6">
-        <p className="mb-2 font-bold">하루 카페인 목표</p>
-        <RadioGroup name="caffeine-goal" value={String(caffeineMg)} onChange={(v) => setCaffeine(Number(v))} options={CAFFEINE} />
-      </div>
-      <AfterCup
-        catalog={catalog}
-        first={first}
-        goal={goal}
-        // 메뉴판을 보던 자리에 그대로 머문다
-        onPick={(d) => void navigate(`/after/${d.id}`, { replace: !!id, state: { keepScroll: true } })}
+      <Slides
+        label="한 잔이 지운 메뉴"
+        slides={[
+          {
+            id: "board",
+            title: "메뉴판",
+            content: (
+              <>
+                <div className="mb-6">
+                  <p className="mb-2 font-bold">하루 카페인 목표</p>
+                  <RadioGroup compact name="caffeine-goal" value={String(caffeineMg)} onChange={(v) => setCaffeine(Number(v))} options={CAFFEINE} />
+                </div>
+                <AfterCup
+                  catalog={catalog}
+                  first={first}
+                  goal={goal}
+                  // 메뉴판을 보던 자리에 그대로 머문다
+                  onPick={(d) => void navigate(`/after/${d.id}`, { replace: !!id, state: { keepScroll: true } })}
+                />
+                <div className="mt-5 space-y-1">
+                  <AfterNote catalog={catalog} goal={goal} />
+                  <GenRankSource catalog={catalog} />
+                </div>
+              </>
+            ),
+          },
+          { id: "cafes", title: "카페마다 다른 점", content: <Findings catalog={catalog} goal={goal} /> },
+        ]}
       />
-      <div className="mt-5 mb-14 space-y-1">
-        <AfterNote catalog={catalog} goal={goal} />
-        <GenRankSource catalog={catalog} />
-      </div>
-      <Findings catalog={catalog} goal={goal} />
     </Page>
   );
 }

@@ -7,8 +7,8 @@ import { toChartDays, WeekChart } from "./WeekChart";
 export function WeekLog({ catalog, profile }: { catalog: Catalog; profile: Profile }) {
   const days = toChartDays(readDays(), catalog.drinks);
   return (
-    <section className="mt-14 max-w-xl border-t border-espresso pt-8">
-      <h2 className="mb-4 text-xl font-bold">지난 7일</h2>
+    <section className="max-w-xl">
+      <h2 className="sr-only">지난 7일</h2>
       {days.some((d) => d.drinks.length) ? (
         <WeekChart days={days} goals={profile} />
       ) : (
