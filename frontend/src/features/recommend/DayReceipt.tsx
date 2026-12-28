@@ -3,7 +3,7 @@ import type { Remaining } from "./recommend";
 import { amount } from "../catalog/format";
 import type { Drink } from "../catalog/types";
 
-function Gauge({ label, unit, goal, left }: { label: string; unit: string; goal: number | null; left: number | null }) {
+function Gauge({ label, unit, goal, left, color }: { label: string; unit: string; color: string; goal: number | null; left: number | null }) {
   if (goal === null || left === null) {
     return (
       <div className="flex justify-between gap-4">
@@ -23,7 +23,7 @@ function Gauge({ label, unit, goal, left }: { label: string; unit: string; goal:
       </div>
       <div className="mt-2 h-3 overflow-hidden rounded-full bg-line" aria-hidden="true">
         <div
-          className={`h-full rounded-full transition-transform duration-300 ease-in-out ${over ? "bg-rust" : "bg-tangerine"}`}
+          className={`h-full rounded-full transition-transform duration-300 ease-in-out ${over ? "bg-rust" : color}`}
           style={{ transform: `translateX(${over || goal === 0 ? 0 : (left / goal) * 100 - 100}%)` }}
         />
       </div>
@@ -81,8 +81,8 @@ export function DayReceipt({
         </ul>
       )}
       <div className="mt-5 space-y-4">
-        <Gauge label="당류" unit="g" goal={profile.sugarGoalG} left={remaining.sugarG} />
-        <Gauge label="카페인" unit="mg" goal={profile.caffeineGoalMg} left={remaining.caffeineMg} />
+        <Gauge label="당류" unit="g" color="bg-tangerine" goal={profile.sugarGoalG} left={remaining.sugarG} />
+        <Gauge label="카페인" unit="mg" color="bg-mocha" goal={profile.caffeineGoalMg} left={remaining.caffeineMg} />
         {consumed.some((d) => d.sugarG === null || d.caffeineMg === null) && (
           <p className="text-sm text-mocha">수치를 공개하지 않은 음료가 있어 실제로는 더 적게 남았을 수 있어요.</p>
         )}

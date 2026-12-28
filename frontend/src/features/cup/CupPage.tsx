@@ -2,7 +2,7 @@ import { type RefObject, useEffect, useRef, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router";
 import { Button } from "../../components/ui/Button";
 import { usePageTitle } from "../../lib/usePageTitle";
-import { DAY_GOAL } from "../after/after";
+import { DAY_GOAL, type Goal } from "../after/after";
 import { ShareButton } from "../after/ShareButton";
 import { useAuth } from "../auth/AuthContext";
 import { WithCatalog } from "../catalog/CatalogContext";
@@ -11,18 +11,17 @@ import type { Catalog, Drink } from "../catalog/types";
 import { readDay, writeDay } from "../recommend/dayLog";
 import { START_DRINKS } from "../recommend/QuickStart";
 import { useStart } from "../recommend/useStart";
-import { layerColors } from "./colors";
-import { CupStatus, say, used } from "./CupStatus";
+import { amounts, CupStatus, say, sayAll } from "./CupStatus";
 import { DrinkTile } from "./DrinkTile";
 import { type Fill, fill, nextPours } from "./fill";
-import { Liquid } from "./Liquid";
+import { Halves } from "./Halves";
 import { NextPours } from "./NextPours";
 import { Steps } from "./Steps";
 import { useSteps } from "./useSteps";
 import { useTilt } from "./useTilt";
 
 // 하루 목표를 나타내는 선의 높이. 위쪽은 넘쳤을 때 차오르는 자리다
-const LINE = 0.6;
+const LINE = 0.56;
 
 // 화면 전체가 오늘의 컵이 된다. /cup은 오늘 내 기록, /cup?d=음료,음료는 공유한 컵
 export function CupPage() {
@@ -88,8 +87,8 @@ function BigCup({ catalog }: { catalog: Catalog }) {
   return (
     <div ref={cupRef} className="flex min-h-[calc(100svh-4rem-1px)] scroll-mt-16 flex-col">
       <h1 className="sr-only">{shared ? "이렇게 마신 날의 컵" : "오늘의 컵"}</h1>
-      <CupStatus fill={after} />
-      <Tank before={before} after={after} had={had.at(-1) ?? null} next={next} angle={angle} wake={wake} title={shared ? "이렇게 마신 날의 컵" : "오늘의 컵"} onAllow={ask && had.length ? () => void allow() : undefined} />
+      <CupStatus fill={after} goal={goal} />
+      <Tank before={before} after={after} goal={goal} drink={next ?? had.at(-1) ?? null} angle={angle} wake={wake} onAllow={ask && had.length ? () => void allow() : undefined} />
       <div className="bg-butter">
         <div className="mx-auto w-full max-w-5xl px-5 py-3 sm:px-8 md:py-6">
           {denied && (
@@ -158,7 +157,7 @@ function BigCup({ catalog }: { catalog: Catalog }) {
                 <ShareButton
                   className="px-1! md:px-5!"
                   path={`/cup?d=${cupIds.join(",")}`}
-                  text={`내 컵이 하루 목표의 ${Math.round(after.ratio * 100)}%까지 찼어요.`}
+                  text={`오늘의 컵, 하루 목표 가운데 ${sayAll(after, goal)}`}
                 />
               </div>
             </div>
@@ -168,7 +167,7 @@ function BigCup({ catalog }: { catalog: Catalog }) {
           </p>
           <div className="mt-3 text-[.8125rem] text-mocha [&_p]:text-[.8125rem]">
             <p>
-              점선은 하루 목표(당류 {goal.sugarG} g, 카페인 {goal.caffeineMg} mg)예요. 알레르기는 들어 있지 않아요.
+              점선은 하루 목표(카페인 {goal.caffeineMg} mg, 당류 {goal.sugarG} g)예요. 알레르기는 들어 있지 않아요.
               {after.partial && " 카페가 공개하지 않은 수치는 빠져 있어요."}
             </p>
             <GenRankSource catalog={catalog} />
@@ -180,14 +179,13 @@ function BigCup({ catalog }: { catalog: Catalog }) {
 }
 
 // 화면 너비만큼 넓은 컵
-function Tank({ before, after, had, next, angle, wake, title, onAllow }: {
+function Tank({ before, after, goal, drink, angle, wake, onAllow }: {
   before: Fill;
   after: Fill;
-  had: Drink | null;
-  next: Drink | null;
+  goal: Goal;
+  drink: Drink | null;
   angle: RefObject<number>;
   wake: RefObject<() => void>;
-  title: string;
   // 기울기를 허용받아야 하는 휴대폰에서만 있다
   onAllow?: () => void;
 }) {
@@ -200,36 +198,42 @@ function Tank({ before, after, had, next, angle, wake, title, onAllow }: {
     watch.observe(el);
     return () => watch.disconnect();
   }, []);
-  const level = (n: number) => Math.min(n * LINE, 0.86);
-  // 글은 얼음과 겹치지 않게, 많이 찼으면 아래쪽에 쓴다
-  const big = Math.min(44, size.w * 0.088);
-  const top = after.ratio < 0.5 ? 0 : size.h - big - 86;
-  const left = Math.max(20, (size.w - 1024) / 2 + 32);
+  // 목표를 넘으면 선 위로 차오르되, 많이 넘을수록 천천히 올라 화면을 벗어나지 않는다
+  const level = (n: number) => (n <= 1 ? n * LINE : LINE + 0.3 * (1 - Math.exp(1 - n)));
+  const side = Math.max(20, (size.w - 1024) / 2 + 32);
   return (
     <div ref={area} className="relative min-h-60 flex-1 overflow-hidden bg-honey">
       <svg viewBox={`0 0 ${size.w} ${size.h}`} className="absolute inset-0 size-full" aria-hidden="true">
-        <Liquid
+        <Halves
           box={{ x: 0, y: 0, ...size }}
-          levels={[level(before.ratio), level(after.ratio)]}
-          colors={layerColors(had, next)}
-          ice={(next ?? had)?.temp === "ice" ? Math.min(72, size.w * 0.16) : 0}
+          before={before}
+          after={after}
+          level={level}
+          ice={drink?.temp === "ice" ? Math.min(64, size.w * 0.12) : 0}
+          iceAt={0.83}
           angle={angle}
           wake={wake}
-          label={
-            <g transform={`translate(${left} ${top})`}>
-              <text y="34" fontSize="16" fontWeight="700">
-                {title}
-              </text>
-              <text y={40 + big} fontSize={big} fontWeight="800" letterSpacing="-0.8">
-                {say(after).join(" ")}
-              </text>
-              <text y={67 + big} fontSize="15">
-                {after.ratio > 0 && used(after)}
-              </text>
-            </g>
-          }
+          label={(s, half) => {
+            const a = amounts(after, goal, s.id);
+            const big = Math.min(44, size.w * (a.used > a.goal ? 0.06 : 0.088));
+            return (
+              <g transform={`translate(${s.id === "caffeine" ? side : half.x + 20} 0)`}>
+                <text y="27" fontSize="16" fontWeight="700">
+                  {s.name}
+                </text>
+                <text y={30 + big} fontSize={big} fontWeight="800" letterSpacing="-0.8">
+                  {say(after, goal, s)}
+                </text>
+                <text y={49 + big} fontSize="14">
+                  {a.used}/{a.goal} {s.unit}
+                </text>
+              </g>
+            );
+          }}
         />
+        <path d={`M${size.w / 2} 0V${size.h}`} stroke="#24130e" strokeWidth="4" />
       </svg>
+      {!drink && <p className="absolute inset-x-0 bottom-[22%] text-center"><span className="bg-honey px-3 text-2xl font-extrabold">아직 비어 있어요</span></p>}
       {/* 밝은 바탕에서도, 진한 커피 위에서도 보이게 두 색으로 긋는다 */}
       <div
         className="absolute inset-x-0 h-[3px] bg-[repeating-linear-gradient(90deg,var(--color-espresso)_0_10px,#fff_10px_16px)]"
@@ -238,7 +242,7 @@ function Tank({ before, after, had, next, angle, wake, title, onAllow }: {
         <span className="absolute -top-4 right-3 bg-espresso px-2 pt-[5px] pb-[3px] text-sm font-bold text-white">하루 목표</span>
       </div>
       {onAllow && (
-        <Button variant="accent" className="absolute top-3 right-3 min-h-11! px-4!" onClick={onAllow}>
+        <Button variant="outline" className="absolute bottom-3 left-1/2 min-h-11! -translate-x-1/2 bg-white! px-4! whitespace-nowrap" onClick={onAllow}>
           휴대폰을 기울여 보기
         </Button>
       )}
