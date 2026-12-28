@@ -16,7 +16,7 @@ function example({ brands, drinks }: Catalog, date: string) {
   return { brands, drinks, check };
 }
 
-// 같은 사람의 반영하기 전과 후
+// 같은 사람에게 AI 추천 순서와 맞는 순서를 나란히
 export function CompareExample({ catalog }: { catalog: Catalog }) {
   const start = useStart();
   // 미리 만든 HTML과 같은 날짜로 그린 다음에 오늘 날짜로 다시 계산한다
@@ -33,9 +33,9 @@ export function CompareExample({ catalog }: { catalog: Catalog }) {
         <TopResult result={before} catalog={catalog} />
       </div>
       <div>
-        <p className="mb-3 text-lg font-bold">아까 마신 거까지 반영하면</p>
+        <p className="mb-3 text-lg font-bold">아까 마신 거까지 빼고 고르면</p>
         <TopResult result={after} catalog={catalog}>
-          <NextSteps result={after} allergies={profile.health.allergies} onDrink={() => start(after.drink.id)} />
+          <NextSteps result={after} allergies={profile.health.allergies} onDrink={() => start("drank", [after.drink.id])} />
         </TopResult>
       </div>
     </div>

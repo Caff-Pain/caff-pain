@@ -51,6 +51,9 @@ export function OrderCard({
             {allergies.join(", ")} 알레르기가 있어요. 들어가거나 섞일 수 있는지 확인해 주세요.
           </p>
         )}
+        {result.daysOld !== null && (
+          <p className="mb-6 bg-apricot px-4 py-3">공식 메뉴를 확인한 지 {result.daysOld}일 지난 정보예요. 성분이 바뀌지 않았는지 물어봐 주세요.</p>
+        )}
         <div className="flex flex-wrap gap-3">
           <Button variant="accent" className="flex-1" onClick={onDrink}>
             마셨어요

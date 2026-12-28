@@ -21,7 +21,7 @@ export function ComeBack({ catalog }: { catalog: Catalog }) {
     drinks: ids.flatMap((id) => catalog.drinks.find((d) => d.id === id) ?? []),
   }));
   return (
-    <section className="grid gap-x-14 gap-y-8 border-t border-espresso py-14 md:grid-cols-2 md:items-center md:py-20">
+    <section className="grid gap-x-14 gap-y-8 md:grid-cols-2 md:items-center">
       <div>
         <h2 className="text-3xl leading-tight font-extrabold tracking-tight sm:text-4xl">
           {own ? "지난 7일 동안 이렇게 마셨어요" : "내일 다시 열면 오늘 마신 게 남아 있어요"}

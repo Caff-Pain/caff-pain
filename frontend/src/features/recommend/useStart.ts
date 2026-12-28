@@ -6,11 +6,13 @@ import { readDay, writeDay } from "./dayLog";
 export function useStart() {
   const { account, startAsGuest } = useAuth();
   const navigate = useNavigate();
-  return (id?: string) => {
+  // to: next는 맞는 다음 잔, drank는 오늘 마신 음료, pick은 마신 음료를 고르는 창
+  return (to: "next" | "drank" | "pick", ids: string[] = []) => {
     const day = readDay();
     // 첫 화면에서 같은 음료를 다시 눌러도 한 잔으로 센다
-    if (id && !day.includes(id)) writeDay([...day, id]);
+    const added = ids.filter((id) => !day.includes(id));
+    if (added.length) writeDay([...day, ...added]);
     if (!account) startAsGuest();
-    void navigate("/app");
+    void navigate(to === "next" ? "/app/next" : "/app", { state: { pick: to === "pick" } });
   };
 }

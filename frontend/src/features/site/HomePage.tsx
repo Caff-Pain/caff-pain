@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Banner } from "../../components/ui/Banner";
 import { Notice } from "../../components/ui/Notice";
+import { Slides } from "../../components/ui/Slides";
 import { usePageTitle } from "../../lib/usePageTitle";
 import { AnswerTeaser } from "../answers/AnswerTeaser";
 import { AfterCup, AfterNote } from "../after/AfterCup";
@@ -31,32 +32,40 @@ export function HomePage() {
       </Banner>
 
       {/* 휴대폰에서는 첫 화면만 보여 주고, 나머지는 메뉴에서 연다 */}
-      <div className="mx-auto hidden max-w-5xl px-8 md:block">
+      <div className="mx-auto hidden max-w-5xl px-8 pt-10 pb-14 md:block">
         <WithCatalog>
           {(catalog) => (
-            <>
-              <AnswerTeaser catalog={catalog} />
-              <ErasedMenu catalog={catalog} />
-              <section className="border-t border-espresso py-14 md:py-20">
-                <h2 className="text-3xl leading-tight font-extrabold tracking-tight sm:text-4xl">같은 사람인데, 순서가 바뀌어요</h2>
-                <p className="mt-3 mb-10 max-w-2xl text-mocha">
-                  우유를 피하고, 아까 아이스 자몽 허니 블랙 티를 마신 사람의 결과예요. AI가 많이 추천한 카페라고 지금 나에게도 맞는 건
-                  아니에요.
-                </p>
-                <CompareExample catalog={catalog} />
-                <div className="mt-6">
-                  <GenRankSource catalog={catalog} />
-                </div>
-              </section>
-              <ComeBack catalog={catalog} />
-              <p className="border-t border-line py-6 text-sm text-mocha">
-                알레르기 성분은 매장에서 섞일 수 있으니 주문할 때 다시 확인해 주세요.
-              </p>
-            </>
+            <Slides
+              label="서비스 소개"
+              slides={[
+                ...(catalog.answers?.ais.length
+                  ? [{ id: "answers", title: "AI가 안 한 말", content: <AnswerTeaser catalog={catalog} /> }]
+                  : []),
+                { id: "erased", title: "한 잔이 지운 메뉴", content: <ErasedMenu catalog={catalog} /> },
+                { id: "compare", title: "순서가 바뀌는 예", content: <Compare catalog={catalog} /> },
+                { id: "week", title: "지난 7일", content: <ComeBack catalog={catalog} /> },
+              ]}
+            />
           )}
         </WithCatalog>
+        <p className="mt-6 text-sm text-mocha">알레르기 성분은 매장에서 섞일 수 있으니 주문할 때 다시 확인해 주세요.</p>
       </div>
     </>
+  );
+}
+
+function Compare({ catalog }: { catalog: Catalog }) {
+  return (
+    <section>
+      <h2 className="text-3xl leading-tight font-extrabold tracking-tight sm:text-4xl">같은 사람인데, 순서가 바뀌어요</h2>
+      <p className="mt-3 mb-8 max-w-2xl text-mocha">
+        우유를 피하고, 아까 아이스 자몽 허니 블랙 티를 마신 사람의 결과예요. AI가 많이 추천한 카페라고 지금 나에게도 맞는 건 아니에요.
+      </p>
+      <CompareExample catalog={catalog} />
+      <div className="mt-6">
+        <GenRankSource catalog={catalog} />
+      </div>
+    </section>
   );
 }
 
@@ -71,7 +80,7 @@ function ErasedMenu({ catalog }: { catalog: Catalog }) {
   const few = cups[0];
   const many = cups.at(-1);
   return (
-    <section className="py-14 md:py-20">
+    <section>
       <h2 className="text-3xl leading-tight font-extrabold tracking-tight sm:text-4xl">라떼 한 잔이 메뉴판을 이만큼 지워요</h2>
       {few && many && few.left < many.left && (
         <p className="mt-3 max-w-2xl text-lg">

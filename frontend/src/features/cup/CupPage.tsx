@@ -148,7 +148,7 @@ function BigCup({ catalog }: { catalog: Catalog }) {
             )}
           </div>
           {!had.length && (
-            <Button variant="outline" className="mt-3 w-full" onClick={() => start()}>
+            <Button variant="outline" className="mt-3 w-full" onClick={() => start("pick")}>
               다른 음료 찾기
             </Button>
           )}
@@ -159,7 +159,7 @@ function BigCup({ catalog }: { catalog: Catalog }) {
                   {next ? "이것도 마셨어요" : "이걸 마셨어요"}
                 </Button>
               )}
-              <Button variant={recordable ? "outline" : "primary"} className="px-1!" onClick={() => start()}>
+              <Button variant={recordable ? "outline" : "primary"} className="px-1!" onClick={() => start("next", shared ? [] : ids)}>
                 맞는 다음 잔 찾기
               </Button>
               {/* 휴대폰에서는 기록하고 나면 그 자리에 공유 버튼이 나온다 */}

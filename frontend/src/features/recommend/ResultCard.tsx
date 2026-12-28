@@ -1,7 +1,6 @@
 import { type ReactNode, useState } from "react";
 import { Button } from "../../components/ui/Button";
 import { DrinkIcon } from "../../components/ui/DrinkIcon";
-import { amount } from "../catalog/format";
 import { Mentions } from "../catalog/GenRankLink";
 import type { Catalog } from "../catalog/types";
 import type { Allergen } from "../profile/types";
@@ -19,11 +18,11 @@ const next = "inline-flex min-h-11 items-center font-bold underline underline-of
 // 여섯 조건을 한 줄 표로 보여 준다
 function Checks({ checks }: { checks: Check[] }) {
   return (
-    <ul className="grid grid-cols-3 gap-px border-b border-line bg-line @lg:grid-cols-6">
+    <ul className="grid grid-cols-6 gap-px border-b border-line bg-line">
       {checks.map((c, i) => {
         const mark = MARKS[c.status];
         return (
-          <li key={c.label} className="bg-white px-1 py-3 text-center text-sm">
+          <li key={c.label} className="bg-white px-0.5 py-2.5 text-center text-xs leading-tight @lg:text-sm">
             <span className="text-mocha">{c.label}</span>
             <svg
               viewBox="0 0 24 24"
@@ -46,17 +45,26 @@ function Checks({ checks }: { checks: Check[] }) {
   );
 }
 
+// 확인한 지 오래된 수치로 골랐을 때 함께 보여 준다
+export function OldNote({ days }: { days: number }) {
+  return (
+    <p className="mt-3 bg-apricot px-4 py-3 text-sm">
+      <strong>공식 메뉴를 확인한 지 {days}일 지났어요.</strong> 그사이 바뀌었을 수 있으니, 알레르기 성분은 주문할 때 매장에 꼭 확인해 주세요.
+    </p>
+  );
+}
+
 // 결과를 본 다음에 할 일. 주문하고, 매장을 찾고, 마신 뒤에 기록한다
 export function NextSteps({ result, allergies, onDrink }: { result: Result; allergies: Allergen[]; onDrink: () => void }) {
   const [ordering, setOrdering] = useState(false);
   const { brand, drink } = result;
   return (
     <>
-      <div className="mt-4 grid gap-2 @sm:grid-cols-2">
-        <Button className="w-full" onClick={() => setOrdering(true)}>
+      <div className="mt-3 grid grid-cols-2 gap-2">
+        <Button className="w-full px-1!" onClick={() => setOrdering(true)}>
           주문할 때 보여 주기
         </Button>
-        <Button variant="outline" className="w-full" onClick={onDrink}>
+        <Button variant="outline" className="w-full px-1!" onClick={onDrink}>
           이걸 마셨어요
         </Button>
       </div>
@@ -89,48 +97,27 @@ export function TopResult({ result, catalog, children }: { result: Result; catal
   return (
     <article className="@container">
       {/* 여섯 조건이 모두 맞을 때만 색이 바뀐다 */}
-      <div className={`grid items-center gap-x-8 gap-y-3 px-5 py-6 @lg:grid-cols-[auto_1fr] @lg:px-7 ${all ? "bg-tangerine" : "bg-butter"}`}>
+      <div className={`grid grid-cols-[auto_1fr] items-center gap-x-5 px-4 py-4 @lg:gap-x-8 @lg:px-7 @lg:py-6 ${all ? "bg-tangerine" : "bg-butter"}`}>
         <p className="leading-none">
-          <strong className="text-7xl font-extrabold tracking-tight tabular-nums @lg:text-8xl">
+          <strong className="text-5xl font-extrabold tracking-tight tabular-nums @lg:text-8xl">
             {passed}
-            <span className="text-4xl @lg:text-5xl">/{checks.length}</span>
+            <span className="text-2xl @lg:text-5xl">/{checks.length}</span>
           </strong>
-          <span className="mt-2 block font-bold">{all ? "조건이 모두 맞아요" : "맞는 조건"}</span>
+          <span className="mt-1.5 block text-sm font-bold @lg:text-base">{all ? "모두 맞아요" : "맞는 조건"}</span>
         </p>
-        <div className="flex min-w-0 items-center gap-4">
-          <DrinkIcon name={drink.name} temp={drink.temp} className="h-20 shrink-0" />
+        <div className="flex min-w-0 items-center gap-3 @lg:gap-4">
+          <DrinkIcon name={drink.name} temp={drink.temp} className="h-14 shrink-0 @lg:h-20" />
           <div className="min-w-0">
-            <h3 className="text-xl font-bold @lg:text-2xl">{drink.name}</h3>
-            <p className="mt-0.5">
+            <h3 className="text-lg leading-tight font-bold @lg:text-2xl">{drink.name}</h3>
+            <p className="mt-0.5 text-sm @lg:text-base">
               {brand.name}, <Mentions brand={brand} catalog={catalog} />
             </p>
           </div>
         </div>
       </div>
       <Checks key={drink.id} checks={checks} />
+      {result.daysOld !== null && <OldNote days={result.daysOld} />}
       {children}
     </article>
-  );
-}
-
-// 그 아래에 놓는 한 줄 결과. order를 주면 앞의 결과부터 차례로 나타난다
-export function ResultRow({ result, order }: { result: Result; order?: number }) {
-  const { brand, drink, checks, passed } = result;
-  const missing = checks.filter((c) => c.status !== "pass").map((c) => `${c.label} ${c.value}`);
-  return (
-    <li
-      className={`flex items-center gap-4 border-b border-line py-3 ${order === undefined ? "" : "animate-rise"}`}
-      style={order === undefined ? undefined : { animationDelay: `${Math.min(order, 6) * 40}ms` }}
-    >
-      <DrinkIcon name={drink.name} temp={drink.temp} className="h-11 w-10 shrink-0" />
-      <div className="min-w-0 flex-1">
-        <p className="font-bold">{drink.name}</p>
-        <p className="text-sm text-mocha">
-          {brand.name}, 당류 {amount(drink.sugarG, "g")}, 카페인 {amount(drink.caffeineMg, "mg")}
-        </p>
-        {missing.length > 0 && <p className="text-sm text-rust">안 맞는 조건: {missing.join(" / ")}</p>}
-      </div>
-      <p className="shrink-0 font-bold tabular-nums">{passed}/6</p>
-    </li>
   );
 }

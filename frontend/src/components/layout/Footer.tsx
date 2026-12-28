@@ -5,7 +5,7 @@ import { Logo } from "../ui/Logo";
 const link = "inline-flex min-h-11 items-center hover:underline underline-offset-4";
 
 // 휴대폰에서 한 화면에 맞춘 곳. 아래쪽 메뉴는 위의 메뉴 버튼 안에 있다
-const ONE_SCREEN = ["/", "/cup"];
+const ONE_SCREEN = ["/", "/cup", "/app", "/app/next", "/app/week"];
 
 export function Footer() {
   const { pathname } = useLocation();

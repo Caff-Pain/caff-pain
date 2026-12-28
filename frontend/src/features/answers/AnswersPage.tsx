@@ -1,6 +1,7 @@
 import { Page } from "../../components/layout/Page";
 import { ButtonLink } from "../../components/ui/Button";
 import { EmptyState } from "../../components/ui/EmptyState";
+import { Slides } from "../../components/ui/Slides";
 import { AfterNote } from "../after/AfterCup";
 import { WithCatalog } from "../catalog/CatalogContext";
 import { GenRankSource } from "../catalog/GenRankLink";
@@ -19,26 +20,41 @@ export function AnswersPage() {
             title={check?.ais.length ? headline(check) : "AI가 안 한 말"}
             lead="AI에게 카페를 물었을 때 실제로 돌아온 답변을 읽고, 두 번째 잔을 고를 때 필요한 말이 있는지 세었어요."
           >
-            {check?.ais.length ? (
-              <>
-                <div className="-mt-8 [&>ul]:border-t-0">
-                  <AnswerDots check={check} />
-                </div>
-                <div className="mt-5 mb-14">
-                  <AnswerNote check={check} />
-                </div>
-              </>
-            ) : (
-              <div className="mb-14">
-                <EmptyState title="이번 주 AI 답변을 아직 받지 못했어요" actions={<ButtonLink to="/after">한 잔이 지운 메뉴 보기</ButtonLink>}>
-                  답변을 받으면 이 자리에 보여 드려요. 음료 추천은 그대로 쓸 수 있어요.
-                </EmptyState>
-              </div>
-            )}
-            <ByAi catalog={catalog} />
-            <div className="mt-5 mb-14 space-y-1">
-              <AfterNote catalog={catalog} />
-              <GenRankSource catalog={catalog} />
+            <div className="mb-10">
+              <Slides
+                label="AI가 안 한 말"
+                slides={[
+                  {
+                    id: "words",
+                    title: "이번 주 답변",
+                    content: check?.ais.length ? (
+                      <>
+                        <AnswerDots check={check} />
+                        <div className="mt-5">
+                          <AnswerNote check={check} />
+                        </div>
+                      </>
+                    ) : (
+                      <EmptyState title="이번 주 AI 답변을 아직 받지 못했어요" actions={<ButtonLink to="/after">한 잔이 지운 메뉴 보기</ButtonLink>}>
+                        답변을 받으면 이 자리에 보여 드려요. 음료 추천은 그대로 쓸 수 있어요.
+                      </EmptyState>
+                    ),
+                  },
+                  {
+                    id: "mine",
+                    title: "내가 쓰는 AI",
+                    content: (
+                      <>
+                        <ByAi catalog={catalog} />
+                        <div className="mt-5 space-y-1">
+                          <AfterNote catalog={catalog} />
+                          <GenRankSource catalog={catalog} />
+                        </div>
+                      </>
+                    ),
+                  },
+                ]}
+              />
             </div>
             <div className="flex flex-wrap items-center gap-x-6 gap-y-3 bg-honey px-6 py-6 sm:px-8">
               <p className="text-xl font-bold">AI가 안 한 말은 여기서 채워요</p>
