@@ -53,7 +53,12 @@ function head({ path, title, description, image }) {
     <meta name="twitter:card" content="summary_large_image" />`;
 }
 
-const template = await readFile(join(DIST, "index.html"), "utf8");
+// 첫 화면의 배치와 글꼴, 색은 HTML에 바로 넣어서, 다른 파일을 받기 전에도 제 모양으로 보이게 한다
+const design = await readFile(new URL("../src/design.css", import.meta.url), "utf8");
+const template = (await readFile(join(DIST, "index.html"), "utf8")).replace(
+  "<!-- /seo -->",
+  (end) => `${end}\n    <style>\n${design}    </style>`,
+);
 const SEO = /<!-- seo -->[\s\S]*?<!-- \/seo -->/;
 const ROOT = '<div id="root"></div>';
 if (!SEO.test(template) || !template.includes(ROOT)) throw new Error("index.html의 모양이 바뀌었어요");

@@ -25,7 +25,7 @@ export function QuickStart() {
   const { catalog } = useCatalog();
   const start = useStart();
   const title = (
-    <h1 className="text-[1.75rem] leading-tight font-extrabold tracking-tight sm:text-5xl sm:leading-tight">
+    <h1 className="pour-title">
       아까 마신 거까지 세어서
       <br />
       다음 한 잔을 골라 드려요
@@ -60,29 +60,29 @@ function Pouring({ catalog, title, onStart }: { catalog: Catalog; title: React.R
   const before = fill(had ? [had] : [], DAY_GOAL);
   const after = next && had ? fill([had, next], DAY_GOAL) : before;
   return (
-    <div className="grid flex-1 grid-cols-[1fr_auto] grid-rows-[auto_minmax(9rem,1fr)_auto] gap-x-3 gap-y-3 md:grid-cols-[1fr_22rem] md:grid-rows-[auto_auto_auto] md:gap-x-16 md:gap-y-8">
-      <div className="col-span-2 md:col-span-1">{title}</div>
-      <div ref={cupRef} className="scroll-mt-20 self-center">
+    <div className="pour">
+      {title}
+      <div ref={cupRef} className="pour-ask">
         {had ? (
           <Percents fill={after} goal={DAY_GOAL} />
         ) : (
           <>
-            <p className="text-[clamp(1.15rem,6vw,1.9rem)] leading-[1.2] font-extrabold tracking-tight md:text-4xl">
+            <strong>
               아까 뭐
               <br />
               마셨어요?
-            </p>
+            </strong>
             <p className="mt-2 text-sm">누르면 컵에 부어요</p>
           </>
         )}
       </div>
-      <div className="flex w-[42vw] max-w-44 flex-col md:col-start-2 md:row-span-3 md:row-start-1 md:w-full md:max-w-none">
+      <div className="pour-cup">
         <div className="relative min-h-28 flex-1">
           <Glass after={after} drink={next ?? had} angle={angle} wake={wake} />
         </div>
         <Amounts fill={after} goal={DAY_GOAL} className="mx-auto text-[.8125rem] md:flex md:gap-6 md:text-base" />
       </div>
-      <div className="col-span-2 md:col-span-1">
+      <div className="pour-drinks">
         <CupStatus fill={after} goal={DAY_GOAL} />
         <Steps step={step} had={had?.name ?? null} next={next?.name ?? null} onStep={go} nextRef={nextRef} />
         <div key={step} className={had ? "animate-rise" : ""}>
@@ -97,11 +97,10 @@ function Pouring({ catalog, title, onStart }: { catalog: Catalog; title: React.R
               }}
             />
           ) : (
-            <ul className="grid grid-cols-2 gap-2">
+            <ul className="drinks">
               {choices.map((d) => (
                 <li key={d.id}>
                   <DrinkTile
-                    className="h-full"
                     drink={d}
                     note={`${brands.find((b) => b.id === d.brandId)?.name}${recent.includes(d.id) ? ", 최근" : ""}`}
                     on={d.id === had?.id}

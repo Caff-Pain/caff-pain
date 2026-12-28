@@ -1,0 +1,175 @@
+/*
+  아까 마신 거까지: 화면의 기본 배치
+  카페에서 줄을 서 있는 동안 한 손으로 쓰는 화면이라, 휴대폰 한 화면(390px)을 먼저 만들고 768px부터 두 칸으로 넓힌다.
+  정보의 순서: 무엇을 하는 곳인지, 지금 답할 것 하나, 컵, 고를 음료, 다음에 할 일
+*/
+
+/* 색: 로고의 커피와 반창고에서 가져왔다 */
+:root {
+  --espresso: #24130e; /* 글자, 컵의 테두리, 고른 음료 */
+  --honey: #ffc83d; /* 첫 화면과 컵 화면의 바탕 */
+  --tangerine: #ff7a45; /* 당류, 중요한 버튼 */
+  --mocha: #6b4636; /* 카페인, 보조 글자 */
+  --butter: #fff1c9; /* 영수증, 음료를 고르는 자리 */
+  --side: 20px; /* 화면 양옆 여백 */
+  --gap: 8px; /* 붙어 있는 칸 사이 */
+}
+
+/* 글꼴은 하나만 쓰고 크기와 굵기로 순서를 나눈다: 제목 28/800, 답할 것 23/800, 음료 15/700, 설명 13/400 */
+body {
+  font-family: "Gothic A1", "Apple SD Gothic Neo", "Noto Sans KR", "Noto Sans CJK KR", sans-serif;
+  color: var(--espresso);
+  word-break: keep-all;
+}
+
+/* 첫 화면. 휴대폰에서는 머리말 아래를 꽉 채워 스크롤이 없다 */
+.first-screen {
+  display: flex;
+  min-height: calc(100svh - 4rem - 1px);
+  background: var(--honey);
+}
+.first-screen-in {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 64rem;
+  margin-inline: auto;
+  padding: 20px var(--side) 16px;
+}
+
+/* 제목은 한 줄로 가로지르고, 답할 것과 컵은 나란히, 음료는 엄지가 닿는 아래쪽에 둔다. 남는 높이는 컵이 가진다 */
+.pour {
+  display: grid;
+  flex: 1;
+  grid-template:
+    "title title" auto
+    "ask cup" minmax(9rem, 1fr)
+    "drinks drinks" auto / 1fr auto;
+  gap: 12px;
+}
+.pour-title {
+  grid-area: title;
+  font-size: 1.75rem;
+  font-weight: 800;
+  line-height: 1.25;
+  letter-spacing: -0.025em;
+}
+.pour-ask {
+  grid-area: ask;
+  align-self: center;
+  scroll-margin-top: 5rem;
+}
+.pour-ask strong {
+  display: block;
+  font-size: clamp(1.15rem, 6vw, 1.9rem);
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.025em;
+}
+.pour-cup {
+  grid-area: cup;
+  display: flex;
+  flex-direction: column;
+  width: 42vw;
+  max-width: 11rem;
+}
+.pour-drinks {
+  grid-area: drinks;
+}
+
+/* 음료 칸. 두 줄로 놓아 네 가지가 한눈에 들어오고, 높이 64px라 흔들리는 손으로도 눌린다 */
+.drinks {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--gap);
+}
+.drink {
+  display: flex;
+  align-items: center;
+  gap: var(--gap);
+  width: 100%;
+  height: 100%;
+  min-height: 64px;
+  padding: 6px 10px;
+  border-radius: 4px;
+  background: #fff;
+  line-height: 1.25;
+  text-align: left;
+}
+.drink b {
+  display: block;
+  font-size: 0.9375rem;
+  font-weight: 700;
+}
+.drink small {
+  display: block;
+  margin-top: 2px;
+  color: var(--mocha);
+  font-size: 0.8125rem;
+}
+.drink[aria-pressed="true"] {
+  background: var(--espresso);
+  color: #fff;
+}
+.drink[aria-pressed="true"] small {
+  color: #fff;
+}
+
+/* 화면을 꽉 채운 컵과 그 아래 고르는 자리 */
+.cup-screen {
+  display: flex;
+  flex-direction: column;
+  min-height: calc(100svh - 4rem - 1px);
+  scroll-margin-top: 4rem;
+}
+.cup-stage {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding-bottom: 12px;
+  background: var(--honey);
+}
+.cup-pick {
+  padding: 12px var(--side);
+  background: var(--butter);
+}
+
+/* 컴퓨터: 왼쪽에서 고르고 오른쪽에서 큰 컵을 본다 */
+@media (min-width: 768px) {
+  .first-screen {
+    display: block;
+    min-height: 0;
+  }
+  .first-screen-in {
+    padding: 56px 32px 96px;
+  }
+  .pour {
+    grid-template:
+      "title cup" auto
+      "ask cup" auto
+      "drinks cup" auto / 1fr 22rem;
+    gap: 32px 64px;
+  }
+  .pour-title {
+    font-size: 3rem;
+  }
+  .pour-ask strong {
+    font-size: 2.25rem;
+  }
+  .pour-cup {
+    width: 100%;
+    max-width: none;
+  }
+  .cup-screen {
+    flex-direction: row;
+  }
+  .cup-stage {
+    padding-bottom: 32px;
+  }
+  .cup-pick {
+    display: flex;
+    align-items: center;
+    width: 27rem;
+    padding: 24px 32px;
+  }
+}

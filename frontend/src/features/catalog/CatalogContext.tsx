@@ -1,8 +1,7 @@
 import { createContext, type ReactNode, useCallback, useContext, useEffect, useState } from "react";
 import { loadCatalog } from "../../api/catalog";
 import { errorText } from "../../api/client";
-import { EmptyState } from "../../components/ui/EmptyState";
-import { Button } from "../../components/ui/Button";
+import { Loading, LoadError, NoData } from "./DataStates";
 import type { Catalog } from "./types";
 
 const SLOW_MS = 4000;
@@ -48,29 +47,9 @@ export function useCatalog(): CatalogState {
 export function WithCatalog({ children }: { children: (catalog: Catalog) => ReactNode }) {
   const { catalog, error, slow, retry } = useCatalog();
   if (catalog?.brands.length && catalog.drinks.length) return children(catalog);
-  if (catalog) {
-    return (
-      <div className="py-10">
-        <EmptyState title="지금은 보여 드릴 카페와 음료가 없어요" actions={<Button onClick={retry}>다시 확인</Button>}>
-          GenRank.com에서 새 측정이 나오는 중일 수 있어요. 잠시 뒤 다시 확인해 주세요.
-        </EmptyState>
-      </div>
-    );
-  }
   return (
-    <div role="status" className="py-10">
-      {error ? (
-        <>
-          <p className="font-bold">{error}</p>
-          <Button className="mt-4" onClick={retry}>
-            다시 시도
-          </Button>
-        </>
-      ) : (
-        <p className="text-mocha">
-          {slow ? "조금 오래 걸리고 있어요. 잠시만 기다려 주세요." : "AI가 추천한 카페를 불러오고 있어요."}
-        </p>
-      )}
+    <div className="py-10">
+      {catalog ? <NoData onRetry={retry} /> : error ? <LoadError message={error} onRetry={retry} /> : <Loading slow={slow} />}
     </div>
   );
 }

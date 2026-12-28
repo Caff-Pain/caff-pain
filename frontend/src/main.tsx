@@ -4,6 +4,7 @@ import { BrowserRouter } from "react-router";
 import { App } from "./App";
 import type { Catalog } from "./features/catalog/types";
 import "./index.css";
+import "./design.css";
 
 const root = document.getElementById("root")!;
 // 미리 만든 HTML에 함께 넣어 둔 음료 자료
