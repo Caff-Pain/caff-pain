@@ -36,7 +36,7 @@ http://localhost:5173 에서 배포될 결과를 확인합니다. 빌드할 때 
 
 | 백엔드가 부르는 GenRank API v2 | 쓰는 곳 |
 | --- | --- |
-| `GET /categories/places-cafes/matrix?language=ko&limit=50` | 카페마다 언급한 AI 수, 측정 주, 추천 순서 |
+| `GET /categories/places-cafes/matrix?language=ko&limit=50` | 카페가 나온 AI 답변 수, 측정 주, 추천 순서 |
 | `GET /categories/places-cafes/questions?language=ko` | 커피를 물은 질문 고르기 |
 | `GET /questions/results?slugs=...&language=ko` | AI 답변 원문에서 낱말 세기 |
 
@@ -54,7 +54,7 @@ src/
 │  ├─ auth/      로그인, 회원가입, 체험
 │  ├─ catalog/   카페별, 조건별 음료, GenRank 출처, 자료가 없거나 늦을 때의 안내
 │  ├─ cup/       오늘의 컵. 차오르고 넘치는 음료와 기울기 센서
-│  ├─ home/      첫 화면, 추천 순서, 부어 보는 창
+│  ├─ home/      처음 화면, 첫 화면, 추천 순서, 부어 보는 창
 │  ├─ log/       날마다 마신 음료 기록과 수정, 삭제
 │  ├─ profile/   건강 정보, 목표, 설정, 탈퇴
 │  └─ site/      소개, 추천 기준, Q&A, 문의, 약관

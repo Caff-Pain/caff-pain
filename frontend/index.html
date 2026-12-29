@@ -14,6 +14,12 @@
       rel="stylesheet"
       href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@400;500;700;800;900&display=swap"
     />
+    <script>
+      // 이미 시작한 사람에게는 처음 화면을 잠깐도 보여 주지 않는다
+      try {
+        if (localStorage.getItem("caffpain.started") || location.search.includes("d=")) document.documentElement.classList.add("started");
+      } catch {}
+    </script>
   </head>
   <body>
     <div id="root"></div>

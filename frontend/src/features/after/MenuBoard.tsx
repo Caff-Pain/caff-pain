@@ -75,7 +75,7 @@ export function MenuBoard({
             <section key={brand.id} aria-label={brand.name} className={brand.id === open ? "" : "hidden md:block"}>
               <h3 className="text-lg font-bold">{brand.name}</h3>
               <p className="mb-2 text-sm text-apricot [&_a]:hover:text-honey">
-                <Mentions brand={brand} catalog={catalog} />
+                <Mentions brand={brand} />
               </p>
               <ul className="max-md:grid max-md:grid-cols-2 max-md:gap-x-5">
                 {own.map((d, i) => {

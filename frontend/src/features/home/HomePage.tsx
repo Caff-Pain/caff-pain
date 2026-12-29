@@ -13,6 +13,7 @@ import type { Catalog, Drink } from "../catalog/types";
 import { fill, goalOf } from "../cup/fill";
 import { TodayCup } from "../cup/TodayCup";
 import { countDrinks, today, useLog } from "../log/dayLog";
+import { Intro } from "./Intro";
 import { LowSugar } from "./LowSugar";
 import { PourDialog } from "./PourDialog";
 import { suggest } from "./suggest";
@@ -36,7 +37,9 @@ export function HomePage() {
           <Notice role="status">탈퇴했어요. 저장된 정보를 모두 지웠어요.</Notice>
         </div>
       )}
-      <WithCatalog>{(catalog) => <Home catalog={catalog} />}</WithCatalog>
+      <Intro>
+        <WithCatalog>{(catalog) => <Home catalog={catalog} />}</WithCatalog>
+      </Intro>
     </>
   );
 }

@@ -39,7 +39,7 @@ export function App({ catalog }: { catalog: Catalog | null }) {
         본문으로 건너뛰기
       </a>
       <Header />
-      <main id="main" className="min-h-[60vh]">
+      <main id="main" tabIndex={-1} className="min-h-[60vh] outline-none">
         <CatalogStatus />
         <Routes>
           <Route path="/" element={<HomePage />} />

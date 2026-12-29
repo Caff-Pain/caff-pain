@@ -43,7 +43,7 @@ export function AnswerNote({ check }: { check: AnswerCheck }) {
       <ul className="mt-2 flex flex-wrap gap-x-5">
         {check.questions.map((q) => (
           <li key={q.url}>
-            <a href={q.url} className="inline-block py-1 underline underline-offset-4 hover:text-espresso">
+            <a href={q.url} className="inline-flex min-h-11 items-center underline underline-offset-4 hover:text-espresso">
               {q.text}
             </a>
           </li>

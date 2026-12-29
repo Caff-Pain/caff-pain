@@ -31,7 +31,7 @@ export function Findings({ catalog, goal }: { catalog: Catalog; goal: Goal }) {
               </div>
               <p className="mt-2 text-sm text-mocha">
                 카페인 {amount(drink.caffeineMg, "mg")}, 당류 {amount(drink.sugarG, "g")}, 컵 {drink.sizeMl} mL,{" "}
-                <Mentions brand={brand} catalog={catalog} />
+                <Mentions brand={brand} />
               </p>
             </li>
           ))}

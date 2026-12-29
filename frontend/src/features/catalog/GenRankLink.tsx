@@ -4,9 +4,9 @@ import type { Brand, Catalog } from "./types";
 
 const link = "underline underline-offset-4 hover:text-espresso";
 
-// 이 브랜드를 언급한 AI 수. 누르면 GenRank.com의 브랜드 페이지로 간다
-export function Mentions({ brand, catalog }: { brand: Brand; catalog: Catalog }) {
-  const text = `AI ${catalog.aiTotal}곳 중 ${brand.aiMentions}곳이 언급`;
+// 이 브랜드가 나온 AI 답변 수. 누르면 GenRank.com의 브랜드 페이지로 간다
+export function Mentions({ brand }: { brand: Brand }) {
+  const text = `AI 답변 ${brand.answers}개에 나옴`;
   return brand.url ? (
     <a href={brand.url} className={link}>
       {text}, GenRank.com에서 보기
@@ -17,10 +17,10 @@ export function Mentions({ brand, catalog }: { brand: Brand; catalog: Catalog })
 }
 
 // 좁은 칸에 쓰는 짧은 링크
-export function GenRankCount({ brand, aiTotal }: { brand: Brand; aiTotal: number }) {
-  const text = `${aiTotal}곳 중 ${brand.aiMentions}곳`;
+export function GenRankCount({ brand }: { brand: Brand }) {
+  const text = `답변 ${brand.answers}개`;
   return brand.url ? (
-    <a href={brand.url} className={link} aria-label={`AI ${text}이 언급, GenRank.com에서 보기`}>
+    <a href={brand.url} className={`${link} inline-flex min-h-8 items-center`} aria-label={`AI ${text}에 나온 ${brand.name}, GenRank.com에서 보기`}>
       {text}
     </a>
   ) : (

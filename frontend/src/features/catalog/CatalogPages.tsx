@@ -32,13 +32,13 @@ export function BrandsPage() {
                   <li key={b.id} className="grid gap-x-10 gap-y-4 border-b border-line py-6 md:grid-cols-[1fr_1.4fr] md:items-center">
                     <div>
                       <h2 className="text-2xl font-bold">
-                        <Link to={`/brands/${b.id}`} className="underline underline-offset-4">
+                        <Link to={`/brands/${b.id}`} className="inline-flex min-h-11 items-center underline underline-offset-4">
                           {b.name}
                         </Link>
                       </h2>
-                      <div className="mt-2 flex flex-wrap items-center gap-x-3 text-mocha">
+                      <div className="flex flex-wrap items-center gap-x-3 text-mocha [&_a]:inline-flex [&_a]:min-h-11 [&_a]:items-center">
                         <Dots on={b.aiMentions} total={catalog.aiTotal} />
-                        <Mentions brand={b} catalog={catalog} />
+                        <Mentions brand={b} />
                       </div>
                     </div>
                     <dl className="grid grid-cols-3 gap-3">
@@ -101,7 +101,7 @@ export function BrandPage() {
             lead={`${brand.name} 공식 메뉴에서 옮긴 당류, 카페인, 알레르기 정보예요.`}
           >
             <p className="mb-6 text-mocha">
-              <Mentions brand={brand} catalog={catalog} />
+              <Mentions brand={brand} />
             </p>
             <DrinkList drinks={catalog.drinks.filter((d) => d.brandId === brand.id)} catalog={catalog} />
             <Foot />

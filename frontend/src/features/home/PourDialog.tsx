@@ -55,7 +55,7 @@ export function PourDialog({ catalog, drink, had, goal, avoid, onAdd, onClose }:
           {(drink.sugarG === null || drink.caffeineMg === null) && (
             <p className="mt-1 text-sm">{drink.sugarG === null ? "당류" : "카페인"} 수치를 공개하지 않은 음료라 그만큼 빠져 있어요.</p>
           )}
-          <DrinkFacts drink={drink} brand={brand} aiTotal={catalog.aiTotal} avoid={avoid} />
+          <DrinkFacts drink={drink} brand={brand} catalog={catalog} avoid={avoid} />
           <OldNote checkedAt={drink.checkedAt} />
           <Button variant="quiet" className="mt-1 min-h-11! px-0!" onClick={() => setOrdering(true)}>
             주문할 때 보여 주기
