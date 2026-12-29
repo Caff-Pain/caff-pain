@@ -12,7 +12,7 @@ const KINDS = [
   { id: "tea", label: "차와 아이스티", match: (n: string) => !/라떼|밀크티|오트|아메리카노|콜드 ?브루|커피/.test(n) },
 ];
 const SORTS = [
-  { id: "popular", label: "인기순 (AI 언급)" },
+  { id: "popular", label: "인기순 (AI 답변 수)" },
   { id: "caffeine", label: "카페인 적은 순" },
   { id: "sugar", label: "당류 적은 순" },
 ];
@@ -54,7 +54,7 @@ export function DrinkFinder({ catalog, title, initial = "", onPick }: { catalog:
     .sort((a, b) => {
       if (sort === "caffeine") return less(a.caffeineMg, b.caffeineMg);
       if (sort === "sugar") return less(a.sugarG, b.sugarG);
-      return (brandOf(b)?.aiMentions ?? 0) - (brandOf(a)?.aiMentions ?? 0) || basicRank(a) - basicRank(b);
+      return (brandOf(b)?.answers ?? 0) - (brandOf(a)?.answers ?? 0) || basicRank(a) - basicRank(b);
     });
   const reset = () => {
     setQuery("");

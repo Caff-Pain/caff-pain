@@ -45,7 +45,8 @@ export function fitsIn(drink: Drink, used: Fill, goal: Goal): boolean {
 
 // 권할 음료 다섯 잔.
 // 1. 온도가 맞고, 오늘 남은 카페인과 당류 안에 들고, 정한 크기를 넘지 않고, 피할 성분이 없는 음료만 남긴다
-// 2. 지난 7일에 자주 마신 음료, 같은 종류의 음료, AI가 많이 언급한 카페 순서로 놓는다
+// 2. 지난 7일에 자주 마신 음료, 같은 종류의 음료, AI 답변에 많이 나온 카페 순서로 놓는다
+//    기록이 하나도 없으면 아메리카노와 라떼 같은 기본 음료를 먼저 놓고, 어느 카페 것인지는 AI 답변 수로 정한다
 export function suggest(
   { brands, drinks }: Catalog,
   { temp, used, goal, health, times, maxSizeMl }: { temp: Drink["temp"]; used: Fill; goal: Goal; health: Health | null; times: Map<string, number>; maxSizeMl: number | null },
@@ -53,6 +54,7 @@ export function suggest(
   const avoid = health?.allergies ?? [];
   const kinds = new Map<string, number>();
   for (const d of drinks) kinds.set(kindOf(d.name), (kinds.get(kindOf(d.name)) ?? 0) + (times.get(d.id) ?? 0));
+  const newcomer = !times.size;
   const lessSugar = health && (hasDiabetes(health.diabetes) || health.diabetes === "pre");
   const lessCaffeine = !!health?.conditions.length;
 
@@ -71,8 +73,9 @@ export function suggest(
         (lessSugar ? a.drink.sugarG! - b.drink.sugarG! : 0) ||
         (lessCaffeine ? a.drink.caffeineMg! - b.drink.caffeineMg! : 0) ||
         (kinds.get(kindOf(b.drink.name)) ?? 0) - (kinds.get(kindOf(a.drink.name)) ?? 0) ||
+        (newcomer ? basicRank(a.drink) - basicRank(b.drink) : 0) ||
+        b.brand.answers - a.brand.answers ||
         basicRank(a.drink) - basicRank(b.drink) ||
-        b.brand.aiMentions - a.brand.aiMentions ||
         a.drink.caffeineMg! - b.drink.caffeineMg!,
     );
 

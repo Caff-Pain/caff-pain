@@ -32,8 +32,8 @@ interface CatalogDto {
 export async function loadCatalog(): Promise<Catalog> {
   const dto = await request<CatalogDto>("GET", "/catalog");
   const brands: Brand[] = dto.brands
-    .map((b) => ({ id: b.id, name: b.name, aiMentions: b.ai_mentions, mentions: b.mentions, url: b.url }))
-    .sort((a, b) => b.aiMentions - a.aiMentions);
+    .map((b) => ({ id: b.id, name: b.name, aiMentions: b.ai_mentions, mentions: b.mentions, answers: Object.values(b.mentions).reduce((n, m) => n + m, 0), url: b.url }))
+    .sort((a, b) => b.answers - a.answers);
   // 두 표에서 AI의 순서를 같게 한다
   const order = dto.ais.map((ai) => ai.id);
   return {

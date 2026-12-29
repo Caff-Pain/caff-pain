@@ -11,6 +11,7 @@ import { NotFoundPage } from "../site/InfoPages";
 import { AfterCup, AfterNote } from "./AfterCup";
 import { countLeft, DAY_GOAL, isKnown } from "./after";
 import { Findings } from "./Findings";
+import { TopFact } from "./TopFact";
 
 const CAFFEINE = [100, 200, 300, 400].map((n) => ({ value: String(n), label: `${n} mg` }));
 
@@ -39,6 +40,7 @@ function After({ catalog, id }: { catalog: Catalog; id?: string }) {
           : `마신 음료를 누르면, 그 한 잔 때문에 하루 목표를 넘게 되는 음료를 메뉴판에서 지워요. 지금은 ${total}개 중 ${left}개가 남아 있어요.`
       }
     >
+      {!first && <TopFact catalog={catalog} />}
       <Slides
         label="한 잔이 지운 메뉴"
         slides={[

@@ -7,6 +7,8 @@ export interface Brand {
   aiMentions: number;
   // AI마다 최근 4주 답변에서 언급한 횟수
   mentions: Record<string, number>;
+  // 이 브랜드가 나온 최근 4주 AI 답변 수
+  answers: number;
   // GenRank.com의 브랜드 페이지
   url: string | null;
 }

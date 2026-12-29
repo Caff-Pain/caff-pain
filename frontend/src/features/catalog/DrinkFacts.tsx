@@ -1,16 +1,18 @@
 import type { Allergen } from "../profile/types";
 import { allergyOf } from "../home/suggest";
 import { GenRankCount } from "./GenRankLink";
-import type { Brand, Drink } from "./types";
+import { weeks } from "./format";
+import type { Brand, Catalog, Drink } from "./types";
 
 const day = (date: string) => date.replaceAll("-", ".");
 
 // 고르기 전에 볼 네 가지: 알레르기, 크기, AI 언급, 확인한 날
-export function DrinkFacts({ drink, brand, aiTotal, avoid }: { drink: Drink; brand: Brand; aiTotal: number; avoid: Allergen[] }) {
+export function DrinkFacts({ drink, brand, catalog, avoid }: { drink: Drink; brand: Brand; catalog: Catalog; avoid: Allergen[] }) {
   const mine = allergyOf(drink, avoid);
   const warn = avoid.length > 0 && mine.state !== "clear";
   const mixed = drink.mayContain;
   return (
+    <>
     <dl className="facts">
       <div className={`facts-full ${warn ? "bg-apricot" : ""}`}>
         <dt>알레르기</dt>
@@ -36,7 +38,7 @@ export function DrinkFacts({ drink, brand, aiTotal, avoid }: { drink: Drink; bra
       <div>
         <dt>AI 추천</dt>
         <dd>
-          <GenRankCount brand={brand} aiTotal={aiTotal} />
+          <GenRankCount brand={brand} />
         </dd>
       </div>
       <div>
@@ -48,5 +50,7 @@ export function DrinkFacts({ drink, brand, aiTotal, avoid }: { drink: Drink; bra
         </dd>
       </div>
     </dl>
+    <p className="mt-2 text-[.8125rem] text-mocha">AI 추천: GenRank.com {weeks(catalog)} 주 측정</p>
+    </>
   );
 }

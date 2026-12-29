@@ -45,7 +45,7 @@ http://localhost:5173 을 엽니다.
 
 | 경로 | 쓰는 곳 |
 | :--- | :--- |
-| `GET https://www.genrank.com/api/v2/categories/places-cafes/matrix?language=ko&limit=50` | 카페마다 언급한 AI 수, 다음 음료의 추천 순서, 측정 주 |
+| `GET https://www.genrank.com/api/v2/categories/places-cafes/matrix?language=ko&limit=50` | 카페가 나온 AI 답변 수, 다음 음료의 추천 순서, 측정 주 |
 | `GET https://www.genrank.com/api/v2/categories/places-cafes/questions?language=ko` | 커피를 물은 질문 고르기 |
 | `GET https://www.genrank.com/api/v2/questions/results?slugs=...&language=ko` | AI 6곳의 답변 원문에서 낱말 세기 |
 
@@ -70,10 +70,11 @@ http://localhost:5173 을 엽니다.
 
 손으로 그린 구상도를 휴대폰과 컴퓨터로 나눠 옮겼습니다.
 
-![휴대폰: 오늘의 컵, 다음 음료 추천, 부어 보고 추가, 기록](docs/images/mobile.png)
+![휴대폰: 처음 화면, 오늘의 컵, 다음 음료 추천, 부어 보고 추가, 기록](docs/images/mobile.png)
 
 | | 휴대폰 | 컴퓨터 |
 | :--- | :--- | :--- |
+| 처음 온 사람 | 이름, 한 줄 설명, `시작하기`만 있는 화면 | 같음 |
 | 첫 화면 | 컵이 한 화면, 아래로 내리면 다음 음료 | 왼쪽은 컵, 오른쪽은 Hot과 Ice 두 줄 |
 | 메뉴 다섯 개 | 엄지가 닿는 아래쪽 | 위쪽 |
 | 음료를 누르면 | 창 아래의 `추가`, `반영 완료`를 눌러 닫기 | `예`, `아니오`, 반영하고 1초 뒤 닫힘 |
@@ -81,14 +82,14 @@ http://localhost:5173 을 엽니다.
 
 - **컵**: 갈색 물결이 카페인, 주황 물결이 당류입니다. 음료를 고르면 부었을 때의 높이가 점선으로 먼저 보입니다. 카드와 그라데이션 대신 선과 여백으로 나눕니다.
 - **크기**: 390px 휴대폰에서 컵이 스크롤 없이 한 화면입니다. 제목 22px, 양 18px, 음료 이름 17px, 음료 한 줄 60px, 버튼 44px 이상입니다. 320px에서도 가로로 넘치지 않습니다.
-- **색**: 커피 `#24130e`, 꿀 `#ffc83d`, 반창고 `#ff7a45`. 온도를 나누는 Hot `#ffcdbb`, Ice `#c9e8f2`만 더했습니다. 본문 글자의 명암비는 6.4:1 이상입니다.
+- **색**: 커피 `#24130e`, 꿀 `#ffc83d`, 반창고 `#ff7a45`. 온도를 나누는 Hot `#ffcdbb`, Ice `#c9e8f2`만 더했습니다. 글자의 명암비는 4.5:1 이상입니다.
 - **움직임**: 휴대폰을 기울이면 수면이 수평을 지킵니다. 움직임을 줄인 기기에서는 멈춥니다.
 
 배치 규칙은 [`design.css`](frontend/src/design.css)에 있고 모든 페이지의 첫 HTML에 들어갑니다. 까닭은 [디자인 문서](docs/design.md)에 적었습니다.
 
 ## 5. 데이터에서 찾은 사실
 
-- **카페라떼 한 잔 뒤에 더 마실 수 있는 음료가 57개 중 4개에서 20개까지 갈립니다.** AI 6곳이 모두 언급한 컴포즈커피와 메가MGC커피가 4개로 가장 적고, 5곳이 언급한 스타벅스가 20개로 가장 많습니다. [메뉴판에서 보기](https://caff-pain.vercel.app/after)
+- **AI가 가장 많이 말한 카페에서 라떼를 마시면, 두 번째 잔은 가장 적게 남습니다.** 최근 4주 AI 답변 57개에 나온 컴포즈커피의 카페라떼 한 잔 뒤에는 음료 57개 중 4개, 답변 29개에 나온 스타벅스의 카페 라떼 뒤에는 20개가 남습니다. [메뉴판에서 보기](https://caff-pain.vercel.app/after)
 - **커피를 물은 AI 답변 24개에 카페인 양, 당류, 알레르기 이야기는 한 번도 없었습니다.** [답변에서 보기](https://caff-pain.vercel.app/answers)
 
 GenRank.com 2026.12.06~2026.12.27 주 측정, 하루 목표를 당류 50 g, 카페인 200 mg으로 정한 예시입니다. 음료 57개의 수치는 카페 공식 자료에서 옮겨 [`drinks.json`](backend/app/catalog/drinks.json)에 원본 주소와 확인한 날짜를 적었습니다. 센 방법과 한계는 [기능 문서](docs/features.md)에 있습니다.

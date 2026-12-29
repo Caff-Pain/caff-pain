@@ -91,7 +91,7 @@ export function LogDialog({ catalog, entry, drink, avoid, onReplace, onRemove, o
               <dd className="text-xl font-extrabold tabular-nums">{amount(drink.sugarG, "g")}</dd>
             </div>
           </dl>
-          <DrinkFacts drink={drink} brand={brandOf(drink)} aiTotal={catalog.aiTotal} avoid={avoid} />
+          <DrinkFacts drink={drink} brand={brandOf(drink)} catalog={catalog} avoid={avoid} />
           <div className="mt-4 grid grid-cols-2 gap-2">
             <Button onClick={() => setView({ at: "find" })}>수정</Button>
             <Button variant="outline" onClick={() => setView({ at: "remove" })}>
