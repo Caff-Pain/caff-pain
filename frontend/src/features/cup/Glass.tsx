@@ -35,8 +35,10 @@ function cupIn({ w, h }: { w: number; h: number }) {
 }
 
 // 첫 화면의 작은 컵과 오늘의 컵 화면의 큰 컵. 놓인 자리를 꽉 채운다
-export function Glass({ after, drink, angle, wake }: {
+export function Glass({ after, next = null, drink, angle, wake }: {
   after: Fill;
+  // 한 잔을 더 부었을 때. 점선으로 미리 보여 준다
+  next?: Fill | null;
   // 마지막에 부은 음료
   drink: Drink | null;
   angle: RefObject<number>;
@@ -48,7 +50,10 @@ export function Glass({ after, drink, angle, wake }: {
   useEffect(() => {
     const el = area.current;
     if (!el) return;
-    const watch = new ResizeObserver(() => setSize({ w: el.clientWidth, h: el.clientHeight }));
+    const watch = new ResizeObserver(() => {
+      // 다른 크기의 화면에서 숨겨 둔 컵은 그대로 둔다
+      if (el.clientWidth) setSize({ w: el.clientWidth, h: el.clientHeight });
+    });
     watch.observe(el);
     return () => watch.disconnect();
   }, []);
@@ -104,6 +109,12 @@ export function Glass({ after, drink, angle, wake }: {
           <Liquid
             box={{ x: c.left, y: c.top, w: c.wide, h: c.height }}
             levels={[levelOf(caffeine, sugar), levelOf(sugar, caffeine)]}
+            marks={
+              next && [
+                Math.min(levelOf(next.ratios.caffeine, next.ratios.sugar), 0.95),
+                Math.min(levelOf(next.ratios.sugar, next.ratios.caffeine), 0.95),
+              ]
+            }
             ice={drink?.temp === "ice" && !on && after.ratio > 0.2 ? c.wide * 0.15 : 0}
             angle={angle}
             wake={wake}
@@ -118,13 +129,9 @@ export function Glass({ after, drink, angle, wake }: {
         >
           <Bandage />
         </g>
+        {/* 위에서 살짝 내려다본 컵의 입구 */}
+        <ellipse cx={c.cx} cy={c.top} rx={c.wide / 2} ry={c.wide * 0.055} fill={on ? most : "#fff"} stroke={INK} strokeWidth={thick} />
         <path d={c.wall} fill="none" stroke={INK} strokeWidth={thick} strokeLinecap="round" strokeLinejoin="round" />
-        <path
-          d={`M${c.left - thick * 1.4} ${c.top + thick * 0.6}Q${c.left - thick} ${c.top - thick * 1.5} ${c.cx} ${c.top - thick * 1.7}T${c.right + thick * 1.4} ${c.top + thick * 0.6}Z`}
-          fill={most}
-          className="spill-top"
-          data-on={on}
-        />
         <g transform={`translate(${c.cx + wallAt - tag * 2.6} ${lineY - tag})`}>
           <rect width={tag * 5.3} height={tag * 2} fill={INK} />
           <text x={tag * 2.65} y={tag * 1.38} fill="#fff" fontSize={tag} fontWeight="700" textAnchor="middle">

@@ -1,7 +1,8 @@
 import { useEffect } from "react";
-import { Route, Routes, useLocation } from "react-router";
+import { Navigate, Route, Routes, useLocation } from "react-router";
 import { Footer } from "./components/layout/Footer";
 import { Header } from "./components/layout/Header";
+import { TabBar } from "./components/layout/TabBar";
 import { AfterPage } from "./features/after/AfterPage";
 import { AnswersPage } from "./features/answers/AnswersPage";
 import { AuthProvider } from "./features/auth/AuthContext";
@@ -14,11 +15,10 @@ import { CatalogStatus } from "./features/catalog/CatalogStatus";
 import { BrandPage, BrandsPage, PickPage } from "./features/catalog/CatalogPages";
 import { StatesPage } from "./features/catalog/StatesPage";
 import type { Catalog } from "./features/catalog/types";
-import { CupPage } from "./features/cup/CupPage";
+import { HomePage } from "./features/home/HomePage";
+import { LogPage } from "./features/log/LogPage";
 import { SettingsPage } from "./features/profile/SettingsPage";
-import { RecommendPage } from "./features/recommend/RecommendPage";
 import { ContactPage } from "./features/site/ContactPage";
-import { HomePage } from "./features/site/HomePage";
 import { AboutPage, CriteriaPage, FaqPage, NotFoundPage } from "./features/site/InfoPages";
 import { PrivacyPage, TermsPage } from "./features/site/LegalPages";
 
@@ -48,7 +48,7 @@ export function App({ catalog }: { catalog: Catalog | null }) {
           <Route path="/picks/:id" element={<PickPage />} />
           <Route path="/after" element={<AfterPage />} />
           <Route path="/after/:id" element={<AfterPage />} />
-          <Route path="/cup" element={<CupPage />} />
+          <Route path="/log" element={<LogPage />} />
           <Route path="/answers" element={<AnswersPage />} />
           <Route path="/about" element={<AboutPage />} />
           <Route path="/criteria" element={<CriteriaPage />} />
@@ -60,14 +60,9 @@ export function App({ catalog }: { catalog: Catalog | null }) {
           <Route path="/login" element={<LoginPage />} />
           <Route path="/login/callback" element={<CallbackPage />} />
           <Route path="/signup" element={<SignupPage />} />
-          <Route
-            path="/app/:tab?"
-            element={
-              <RequireAuth>
-                <RecommendPage />
-              </RequireAuth>
-            }
-          />
+          {/* 예전 주소 */}
+          <Route path="/cup" element={<Navigate to="/" replace />} />
+          <Route path="/app" element={<Navigate to="/" replace />} />
           <Route
             path="/app/settings"
             element={
@@ -80,6 +75,7 @@ export function App({ catalog }: { catalog: Catalog | null }) {
         </Routes>
       </main>
       <Footer />
+      <TabBar />
       </CatalogProvider>
     </AuthProvider>
   );

@@ -1,4 +1,10 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "cleanUrls": true
+  "cleanUrls": true,
+  "redirects": [
+    { "source": "/cup", "destination": "/", "permanent": false },
+    { "source": "/app", "destination": "/", "permanent": false },
+    { "source": "/app/next", "destination": "/", "permanent": false },
+    { "source": "/app/week", "destination": "/log", "permanent": false }
+  ]
 }

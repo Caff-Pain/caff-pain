@@ -25,35 +25,34 @@ export function CupStatus({ fill, goal }: { fill: Fill; goal: Goal }) {
   );
 }
 
-// 하루 목표를 얼마나 썼는지 크게 적는다
-export function Percents({ fill, goal }: { fill: Fill; goal: Goal }) {
+// 컵 바로 아래에 적는 "마신 양/하루 목표". next를 주면 한 잔을 더한 양을 화살표로 잇는다
+export function Amounts({ fill, next = null, goal, className = "" }: { fill: Fill; next?: Fill | null; goal: Goal; className?: string }) {
   return (
-    <dl className="space-y-2 whitespace-nowrap tabular-nums md:flex md:gap-10 md:space-y-0" aria-hidden="true">
-      {LIQUIDS.map((kind) => (
-        <div key={kind.id}>
-          <dt className="text-sm font-bold md:text-base">{kind.name}</dt>
-          <dd className="text-[clamp(1.15rem,6vw,1.75rem)] leading-tight font-extrabold tracking-tight md:text-4xl">{say(fill, goal, kind)}</dd>
-        </div>
-      ))}
-    </dl>
-  );
-}
-
-// 컵 바로 아래에 적는 "마신 양/하루 목표". 앞의 그림이 컵 속의 색과 물결 선이다
-export function Amounts({ fill, goal, className = "" }: { fill: Fill; goal: Goal; className?: string }) {
-  return (
-    <dl className={`tabular-nums ${className}`}>
+    <dl className={`amounts ${className}`}>
       {LIQUIDS.map((kind) => {
         const a = amounts(fill, goal, kind.id);
+        const to = next && amounts(next, goal, kind.id).used;
         return (
-          <div key={kind.id} className="flex items-center gap-1.5 whitespace-nowrap">
-            <svg viewBox="0 0 20 16" className="h-[1em] w-[1.25em] shrink-0" aria-hidden="true">
-              <path d="M0 5Q5 1 10 5T20 5V16H0Z" fill={kind.color} />
-              <path d="M0 5Q5 1 10 5T20 5" fill="none" stroke={kind.line} strokeWidth="3.5" />
-            </svg>
-            <dt>{kind.name}</dt>
-            <dd className="font-bold">
-              {a.used}/{a.goal} {kind.unit}
+          <div key={kind.id}>
+            <dt>
+              <svg viewBox="0 0 20 16" aria-hidden="true">
+                <path d="M0 5Q5 1 10 5T20 5V16H0Z" fill={kind.color} />
+                <path d="M0 5Q5 1 10 5T20 5" fill="none" stroke={kind.line} strokeWidth="3.5" />
+              </svg>
+              {kind.name}
+            </dt>
+            <dd>
+              <span className={kind.id}>
+                {a.used}
+                {to !== null && to !== a.used && (
+                  <>
+                    <span aria-hidden="true">→</span>
+                    <span className="sr-only">에서 </span>
+                    <strong>{to}</strong>
+                  </>
+                )}
+              </span>
+              /{a.goal} {kind.unit}
             </dd>
           </div>
         );

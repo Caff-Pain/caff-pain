@@ -9,7 +9,7 @@ from app.brands.router import router as brands_router
 
 # FastAPI 객체 생성
 app = FastAPI(
-    title="아까 마신 거까지"
+    title="Caff-Pain"
 )
 
 

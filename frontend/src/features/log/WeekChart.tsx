@@ -17,9 +17,9 @@ const TOP = 1.5;
 const WEEKDAYS = ["일", "월", "화", "수", "목", "금", "토"];
 
 export const toChartDays = (days: DayLog[], drinks: Drink[]): ChartDay[] =>
-  days.map(({ date, ids }) => ({
+  days.map(({ date, entries }) => ({
     label: WEEKDAYS[new Date(date).getUTCDay()],
-    drinks: ids.flatMap((id) => drinks.find((d) => d.id === id) ?? []),
+    drinks: entries.flatMap(({ id }) => drinks.find((d) => d.id === id) ?? []),
   }));
 
 const sum = (drinks: Drink[], key: "sugarG" | "caffeineMg") => round1(drinks.reduce((n, d) => n + (d[key] ?? 0), 0));

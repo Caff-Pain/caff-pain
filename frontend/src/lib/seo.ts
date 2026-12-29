@@ -23,8 +23,8 @@ export function publicPages({ brands, drinks, answers }: Catalog): PageMeta[] {
       path: "/",
       title: `${SITE.service} | 다음 카페 음료 고르기`,
       description:
-        "카페에서 두 번째 잔을 고를 때, 아까 마신 음료의 당류와 카페인을 빼고 AI가 추천한 카페에서 나에게 맞는 음료를 골라요.",
-      image: og("home"),
+        "카페에서 두 번째 잔을 고를 때 여는 Caff-Pain. 아까 마신 음료의 당류와 카페인을 빼고 AI가 추천한 카페에서 나에게 맞는 음료를 골라요.",
+      image: og("cup"),
     },
     {
       path: "/brands",
@@ -51,9 +51,9 @@ export function publicPages({ brands, drinks, answers }: Catalog): PageMeta[] {
       image: og("answers"),
     },
     {
-      path: "/cup",
-      title: withSite("휴대폰 화면이 오늘의 컵"),
-      description: "아까 마신 음료를 부으면 휴대폰 화면이 컵처럼 카페인과 당류로 차올라요. 다음 잔을 부어 하루 목표를 넘는지 보고, 휴대폰을 기울여 보세요.",
+      path: "/log",
+      title: withSite("오늘 마신 음료 기록"),
+      description: "마신 음료를 시각과 함께 적고, 그날의 카페인과 당류가 하루 목표에서 얼마나 찼는지 컵으로 봐요. 7일 동안 이 기기에만 저장해요.",
       image: og("cup"),
     },
     {
@@ -81,7 +81,7 @@ export function publicPages({ brands, drinks, answers }: Catalog): PageMeta[] {
     {
       path: "/criteria",
       title: withSite("추천 기준"),
-      description: "당류, 카페인, 알레르기, 온도, 크기, AI 추천의 여섯 조건을 어떻게 확인하고 순서를 정하는지 설명해요.",
+      description: "당류, 카페인, 알레르기, 온도, 내 기록, AI 추천을 어떻게 확인하고 순서를 정하는지 설명해요.",
       image: og("criteria"),
     },
     {
@@ -122,8 +122,5 @@ export const APP_PAGES = [
   { path: "/login", title: withSite("로그인") },
   { path: "/login/callback", title: withSite("로그인") },
   { path: "/signup", title: withSite("회원가입") },
-  { path: "/app", title: withSite("내 추천") },
-  { path: "/app/next", title: withSite("내 추천") },
-  { path: "/app/week", title: withSite("내 추천") },
   { path: "/app/settings", title: withSite("설정") },
 ];

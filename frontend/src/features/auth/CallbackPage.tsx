@@ -31,7 +31,7 @@ export function CallbackPage() {
       return;
     }
     finishLogin(code, values.get("nonce")).then(
-      (account) => navigate(account ? "/app" : "/signup", { replace: true }),
+      (account) => navigate(account ? "/" : "/signup", { replace: true }),
       (e: unknown) => fail(errorText(e)),
     );
   }, [finishLogin, navigate]);

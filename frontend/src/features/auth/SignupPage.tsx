@@ -48,7 +48,7 @@ export function SignupPage() {
   }, [step, status]);
 
   // 체험 중인 사람은 여기서 진짜 계정으로 넘어갈 수 있다
-  if (account && !account.guest) return <Navigate to="/app" replace />;
+  if (account && !account.guest) return <Navigate to="/" replace />;
 
   const go = (next: number) => {
     setError(null);
@@ -92,7 +92,7 @@ export function SignupPage() {
     if (problem) return setError(problem);
     await run(async () => {
       await save({ nickname: nickname.trim(), guest: false, profile });
-      navigate("/app");
+      navigate("/");
     });
   };
 

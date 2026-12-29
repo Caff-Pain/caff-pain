@@ -25,7 +25,7 @@ function checkReadme() {
   const text = readFileSync(file, "utf8");
   const front = text.slice(0, README_FRONT);
   check(`README 길이 ${README_MAX}자 이하 (지금 ${text.length}자)`, text.length > README_MAX ? ["긴 내용은 docs로 옮기기"] : []);
-  check("README 앞부분: 무엇인지", without(front, ["다음 한 잔을 골라", "누가 쓰나요"]));
+  check("README 앞부분: 무엇인지", without(front, ["다음 음료를 골라", "누가 쓰나요"]));
   check("README 앞부분: 실행 방법", without(front, ["실행 방법", "pip install", "docker compose up", "uvicorn app.main:app", "npm ci", "npm run dev"]));
   check(
     "README 앞부분: GenRank.com API 경로",
@@ -42,6 +42,13 @@ function checkReadme() {
       check(`${name}: 코드가 부르는 GenRank.com API 경로 ${paths.length}개`, without(readFileSync(join(REPO, name), "utf8"), paths));
     }
   }
+  // README에 적은 안내가 실제 화면의 글과 같은지
+  const src = join(FRONT, "src");
+  const code = readdirSync(src, { recursive: true }).filter((f) => String(f).endsWith(".tsx")).map((f) => readFileSync(join(src, String(f)), "utf8")).join("");
+  const table = text.split("| 화면에 나오는 글 |")[1]?.split("\n\n")[0] ?? "";
+  const said = table.split("\n").slice(2).map((row) => row.split("|")[2]?.split(".")[0].trim()).filter(Boolean);
+  check(`README의 상태 안내 ${said.length}가지가 화면의 글과 같음`, said.length ? without(code, said) : ["안내 표"]);
+
   const drinks = join(REPO, "backend/app/catalog/drinks.json");
   if (existsSync(drinks)) {
     const count = JSON.parse(readFileSync(drinks, "utf8")).length;
@@ -70,12 +77,12 @@ function checkPages() {
   check("페이지: 저마다 다른 설명", repeated(/name="description" content="([^"]+)/));
   check("페이지: 첫 HTML에 든 글꼴, 색, 휴대폰 배치", bad((h) => without(h, ["<style>", "--honey", "font-family", "@media (min-width: 768px)"]).length === 0));
 
-  const data = pages.filter((p) => /^\/$|^$|^\/(brands|after|picks|answers|cup)/.test(p.u));
+  const data = pages.filter((p) => /^\/$|^$|^\/(brands|after|picks|answers)/.test(p.u));
   check("자료가 있는 페이지: GenRank.com 링크", data.filter((p) => !/href="https:\/\/www\.genrank\.com\/ko-kr\/[ceq]\//.test(p.html)).map((p) => p.u));
   check("자료가 있는 페이지: 측정 주", data.filter((p) => !/20\d\d\.\d\d\.\d\d(~20\d\d\.\d\d\.\d\d)? 주/.test(p.html.replaceAll("<!-- -->", ""))).map((p) => p.u));
   check(
     "안내 화면: 느린 응답, 빈 결과, API 오류",
-    without(page("states.html"), ["조금 오래 걸리고 있어요", "새 자료를 받지 못했어요", "서버에 연결하지 못했어요", "보여 드릴 카페와 음료가 없어요", "남은 음료가 없어요", "다시 시도"]),
+    without(page("states.html"), ["조금 오래 걸리고 있어요", "새 자료를 받지 못했어요", "서버에 연결하지 못했어요", "보여 드릴 카페와 음료가 없어요", "드는 음료가 없어요", "다시 시도"]),
   );
 
   const code = readdirSync(join(dist, "assets")).filter((f) => f.endsWith(".js")).map((f) => readFileSync(join(dist, "assets", f), "utf8")).join("");

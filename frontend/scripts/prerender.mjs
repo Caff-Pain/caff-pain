@@ -87,7 +87,7 @@ for (const page of pages) await write(fileOf(page.path), full(page.path, head(pa
 for (const page of APP_PAGES) {
   await write(fileOf(page.path), template.replace(SEO, () => `<title>${escape(page.title)}</title>`));
 }
-await write("404.html", full("/404", "<title>페이지를 찾을 수 없어요 | 아까 마신 거까지</title>"));
+await write("404.html", full("/404", "<title>페이지를 찾을 수 없어요 | Caff-Pain</title>"));
 
 const today = new Date().toISOString().slice(0, 10);
 await write(

@@ -15,7 +15,7 @@ export function LoginPage() {
   const error = (state as { error?: string } | null)?.error;
 
   // 체험 중인 사람은 여기서 진짜 계정으로 넘어갈 수 있다
-  if (account && !account.guest) return <Navigate to="/app" replace />;
+  if (account && !account.guest) return <Navigate to="/" replace />;
 
   return (
     <AuthLayout>
@@ -33,7 +33,7 @@ export function LoginPage() {
           className="min-h-14 w-full text-lg"
           onClick={() => {
             startAsGuest();
-            navigate("/app");
+            navigate("/");
           }}
         >
           로그인 없이 체험하기
