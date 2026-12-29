@@ -10,6 +10,8 @@ interface CatalogState {
   catalog: Catalog | null;
   error: string | null;
   slow: boolean;
+  // 화면을 연 뒤에 새 자료를 받았는지
+  fresh: boolean;
   retry: () => void;
 }
 
@@ -20,13 +22,20 @@ export function CatalogProvider({ initial, children }: { initial: Catalog | null
   const [catalog, setCatalog] = useState(initial);
   const [error, setError] = useState<string | null>(null);
   const [slow, setSlow] = useState(false);
+  const [fresh, setFresh] = useState(false);
 
   const load = useCallback(() => {
     setError(null);
     setSlow(false);
     const timer = setTimeout(() => setSlow(true), SLOW_MS);
     loadCatalog()
-      .then(setCatalog, (e: unknown) => setError(errorText(e)))
+      .then(
+        (next) => {
+          setCatalog(next);
+          setFresh(true);
+        },
+        (e: unknown) => setError(errorText(e)),
+      )
       .finally(() => {
         clearTimeout(timer);
         setSlow(false);
@@ -34,7 +43,7 @@ export function CatalogProvider({ initial, children }: { initial: Catalog | null
   }, []);
   useEffect(load, [load]);
 
-  return <CatalogContext.Provider value={{ catalog, error, slow, retry: load }}>{children}</CatalogContext.Provider>;
+  return <CatalogContext.Provider value={{ catalog, error, slow, fresh, retry: load }}>{children}</CatalogContext.Provider>;
 }
 
 export function useCatalog(): CatalogState {

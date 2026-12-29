@@ -92,3 +92,18 @@ export function suggest(
   }
   return picked;
 }
+
+// 처음 온 사람이 고르는 세 잔. 카페인이 많은 커피, 카페인이 적은 라떼, 당류가 많은 아이스티라서
+// 무엇을 누르느냐에 따라 남은 양과 추천이 크게 달라진다
+export function starterDrinks({ brands, drinks }: Catalog): Omit<Suggestion, "times">[] {
+  const iced = drinks.flatMap((drink) => {
+    const brand = brands.find((b) => b.id === drink.brandId);
+    return brand && drink.temp === "ice" && drink.sugarG !== null && drink.caffeineMg !== null ? [{ drink, brand }] : [];
+  });
+  const of = (kind: string) => iced.filter((x) => kindOf(x.drink.name) === kind);
+  return [
+    of("아메리카노").sort((a, b) => b.brand.answers - a.brand.answers)[0],
+    of("카페라떼").sort((a, b) => a.drink.caffeineMg! - b.drink.caffeineMg!)[0],
+    of("아이스티").sort((a, b) => b.drink.sugarG! - a.drink.sugarG!)[0],
+  ].filter((x) => x !== undefined);
+}

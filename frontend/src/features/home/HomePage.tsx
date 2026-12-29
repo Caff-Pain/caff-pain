@@ -7,17 +7,23 @@ import { usePageTitle } from "../../lib/usePageTitle";
 import { useAuth } from "../auth/AuthContext";
 import { WithCatalog } from "../catalog/CatalogContext";
 import { DrinkFinder } from "../catalog/DrinkFinder";
+import { round1 } from "../catalog/format";
 import { GenRankSource } from "../catalog/GenRankLink";
 import { useChanges } from "../catalog/lastSeen";
 import type { Catalog, Drink } from "../catalog/types";
 import { fill, goalOf } from "../cup/fill";
 import { TodayCup } from "../cup/TodayCup";
 import { countDrinks, today, useLog } from "../log/dayLog";
-import { Intro } from "./Intro";
 import { LowSugar } from "./LowSugar";
+import { OrderCard } from "./OrderCard";
 import { PourDialog } from "./PourDialog";
-import { suggest } from "./suggest";
+import { AiVersus } from "./AiVersus";
+import { DataState } from "./DataState";
+import { Discovery } from "./Discovery";
+import { Starter } from "./Starter";
+import { starterDrinks, type Suggestion, suggest } from "./suggest";
 import { SuggestList } from "./SuggestList";
+import { WeekCups } from "./WeekCups";
 
 const TEMPS = [
   { id: "hot", label: "Hot" },
@@ -37,9 +43,7 @@ export function HomePage() {
           <Notice role="status">탈퇴했어요. 저장된 정보를 모두 지웠어요.</Notice>
         </div>
       )}
-      <Intro>
-        <WithCatalog>{(catalog) => <Home catalog={catalog} />}</WithCatalog>
-      </Intro>
+      <WithCatalog>{(catalog) => <Home catalog={catalog} />}</WithCatalog>
     </>
   );
 }
@@ -59,6 +63,7 @@ function Home({ catalog }: { catalog: Catalog }) {
     if (profile && profile.temp !== "any") setTemp(profile.temp);
   }, [profile]);
   const [picked, setPicked] = useState<Drink | null>(null);
+  const [ordering, setOrdering] = useState<Suggestion | null>(null);
   const [finding, setFinding] = useState(false);
   const [words, setWords] = useState("");
   const next = useRef<HTMLElement>(null);
@@ -66,9 +71,28 @@ function Home({ catalog }: { catalog: Catalog }) {
   const goal = goalOf(profile);
   const avoid = profile?.health.allergies ?? [];
   const find = (ids: string[]) => ids.flatMap((id) => catalog.drinks.find((d) => d.id === id) ?? []);
-  const had = find(shared ?? log.of(today()).map((e) => e.id));
-  const used = fill(had, goal);
+  const mine = find(log.of(today()).map((e) => e.id));
   const times = countDrinks(log.days);
+  const maxSizeMl = profile?.maxSizeMl ?? null;
+  const health = profile?.health ?? null;
+  // 지난 7일 기록이 없으면, 빈 컵 대신 가장 기본인 음료를 한 잔 마신 예시로 시작한다
+  const starters = starterDrinks(catalog);
+  const example = !shared && !times.size ? (starters[0]?.drink ?? null) : null;
+  const had = shared ? find(shared) : example ? [example] : mine;
+  const used = fill(had, goal);
+  const left = {
+    caffeineMg: Math.max(round1(goal.caffeineMg - used.caffeineMg), 0),
+    sugarG: Math.max(round1(goal.sugarG - used.sugarG), 0),
+  };
+  const lists = Object.fromEntries(
+    TEMPS.map((t) => [t.id, suggest(catalog, { temp: t.id, used, goal, health, times, maxSizeMl })]),
+  ) as Record<Drink["temp"], Suggestion[]>;
+  const first = lists[temp][0];
+  // 저장해 둔 기록을 읽었으면 내 컵을 보여 준다
+  const ready = log.days.length > 0;
+  useEffect(() => {
+    if (ready) document.documentElement.classList.remove("mine");
+  }, [ready]);
   const changes = useChanges(catalog);
 
   const toNext = () => {
@@ -83,17 +107,18 @@ function Home({ catalog }: { catalog: Catalog }) {
           <strong>GenRank.com에 새 측정이 나왔어요.</strong> {changes.map((c) => `${c.name}: AI ${c.from}곳에서 ${c.to}곳`).join(", ")}
         </div>
       )}
-      <div className="home">
-        <section className="home-cup" aria-label={shared ? "공유받은 컵" : "오늘의 컵"}>
-          <h1 className={shared ? "" : "sr-only"}>{shared ? "이렇게 마신 날의 컵이에요" : "오늘의 카페인과 당류, 다음 카페 음료"}</h1>
+      <div className="home" data-example={!!example || undefined}>
+        <section className="home-cup" aria-label={shared ? "공유받은 컵" : example ? "예시 컵" : "오늘의 컵"}>
+          {!example && <h1 className={shared ? "" : "sr-only"}>{shared ? "이렇게 마신 날의 컵이에요" : "오늘의 카페인과 당류, 다음 카페 음료"}</h1>}
           <TodayCup fill={used} last={had.at(-1) ?? null} goal={goal} />
+          {example && <Starter example={example} choices={starters} onDrink={(d) => log.add(d.id)} onFind={() => setFinding(true)} />}
           {shared ? (
             <div className="home-down">
               <ButtonLink to="/">내 컵 채우기</ButtonLink>
             </div>
           ) : (
             <button type="button" onClick={toNext} className="home-down press phone-only">
-              {had.length ? "다음 음료 추천" : "아까 마신 음료 고르기"}
+              <span>{had.length ? (first ? `다음 한 잔: ${first.drink.name}` : "다음 음료 추천") : "아까 마신 음료 고르기"}</span>
               <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <path d="M5 9l7 7 7-7" />
               </svg>
@@ -102,7 +127,14 @@ function Home({ catalog }: { catalog: Catalog }) {
         </section>
 
         <section ref={next} className="home-next" aria-labelledby="next-title">
+          <AiVersus catalog={catalog} had={had} goal={goal} temp={temp} best={first} onOrder={setOrdering} />
           <h2 id="next-title">{had.length ? "다음 음료 추천" : "아까 마신 음료부터 눌러 주세요"}</h2>
+          {/* 고른 음료가 바뀌면 used가 바뀌고, suggest()가 남은 양 안에 드는 음료를 다시 고른다 */}
+          {had.length > 0 && (
+            <p className="home-left" aria-live="polite">
+              {had.map((d) => d.name).join(", ")} 뒤에 남은 <strong>카페인 {left.caffeineMg} mg, 당류 {left.sugarG} g</strong> 안에서 골랐어요
+            </p>
+          )}
           <div className="temps phone-only" role="group" aria-label="온도">
             {TEMPS.map((t) => (
               <button key={t.id} type="button" aria-pressed={temp === t.id} onClick={() => setTemp(t.id)} className={`temp temp-${t.id}`}>
@@ -115,7 +147,7 @@ function Home({ catalog }: { catalog: Catalog }) {
               <div key={t.id} className={temp === t.id ? "" : "pc-only"}>
                 <h3 className={`temp temp-${t.id} pc-only`}>{t.label}</h3>
                 <SuggestList
-                  list={suggest(catalog, { temp: t.id, used, goal, health: profile?.health ?? null, times, maxSizeMl: profile?.maxSizeMl ?? null })}
+                  list={lists[t.id]}
                   onPick={(s) => setPicked(s.drink)}
                 />
               </div>
@@ -154,6 +186,9 @@ function Home({ catalog }: { catalog: Catalog }) {
           </div>
         </section>
       </div>
+      <Discovery catalog={catalog} />
+      {!shared && <WeekCups days={log.days} find={find} goal={goal} />}
+      <DataState />
 
       {finding && (
         <Modal label="음료 찾기" wide onClose={() => setFinding(false)}>
@@ -168,12 +203,13 @@ function Home({ catalog }: { catalog: Catalog }) {
           />
         </Modal>
       )}
+      {ordering && <OrderCard brand={ordering.brand} drink={ordering.drink} allergies={avoid} onClose={() => setOrdering(null)} />}
       {picked && (
         <PourDialog
           key={picked.id}
           catalog={catalog}
           drink={picked}
-          had={shared ? find(log.of(today()).map((e) => e.id)) : had}
+          had={mine}
           goal={goal}
           avoid={avoid}
           onAdd={() => log.add(picked.id)}
