@@ -1,20 +1,20 @@
 import { Link, useLocation } from "react-router";
-import { NAV, SITE } from "../../lib/site";
+import { MORE, NAV, SITE } from "../../lib/site";
 import { Logo } from "../ui/Logo";
 
 const link = "inline-flex min-h-11 items-center hover:underline underline-offset-4";
 
-// 휴대폰에서 한 화면에 맞춘 곳. 아래쪽 메뉴는 위의 메뉴 버튼 안에 있다
-const ONE_SCREEN = ["/", "/cup", "/app", "/app/next", "/app/week"];
+// 휴대폰에서는 음료를 고르고 적는 두 화면에 아래쪽 글을 두지 않는다. 같은 메뉴가 사람 그림 안에 있다
+const APP_SCREENS = ["/", "/log"];
 
 export function Footer() {
   const { pathname } = useLocation();
   return (
-    <footer className={`${ONE_SCREEN.includes(pathname) ? "hidden md:block" : ""} border-t border-line text-sm text-mocha`}>
-      <div className="mx-auto max-w-5xl px-5 py-6 sm:px-8">
+    <footer className={`${APP_SCREENS.includes(pathname) ? "hidden md:block" : ""} border-t border-line text-sm text-mocha`}>
+      <div className="mx-auto max-w-6xl px-5 py-6 sm:px-8">
         <nav aria-label="아래쪽 메뉴">
           <ul className="flex flex-wrap gap-x-5">
-            {NAV.map((n) => (
+            {[...NAV.slice(1), ...MORE.slice(0, 4)].map((n) => (
               <li key={n.to}>
                 <Link to={n.to} className={link}>
                   {n.label}
@@ -44,7 +44,7 @@ export function Footer() {
           </ul>
         </nav>
         <p className="mt-3">
-          {SITE.service}는 음료를 고를 때 참고하는 서비스이며, 진단이나 치료를 대신하지 않습니다.
+          {SITE.service}은 음료를 고를 때 참고하는 서비스이며, 진단이나 치료를 대신하지 않습니다.
         </p>
         <p className="mt-1">
           AI 추천 데이터 출처:{" "}

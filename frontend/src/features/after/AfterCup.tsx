@@ -1,6 +1,7 @@
 import { Button } from "../../components/ui/Button";
 import type { Catalog, Drink } from "../catalog/types";
-import { useStart } from "../recommend/useStart";
+import { useNavigate } from "react-router";
+import { addDrink } from "../log/dayLog";
 import { countLeft, DAY_GOAL, type Goal } from "./after";
 import { MenuBoard } from "./MenuBoard";
 import { ShareButton } from "./ShareButton";
@@ -17,14 +18,17 @@ export function AfterCup({
   goal?: Goal;
   onPick: (drink: Drink) => void;
 }) {
-  const start = useStart();
+  const navigate = useNavigate();
   const brand = catalog.brands.find((b) => b.id === first?.brandId);
   return (
     <>
       <MenuBoard catalog={catalog} first={first} goal={goal} onPick={onPick} />
       {first && brand && (
         <div className="mt-4 flex flex-wrap items-center gap-3">
-          <Button variant="accent" className="w-full sm:w-auto" onClick={() => start("next", [first.id])}>
+          <Button variant="accent" className="w-full sm:w-auto" onClick={() => {
+              addDrink(first.id);
+              void navigate("/");
+            }}>
             이걸 마셨어요, 다음 잔 고르기
           </Button>
           <ShareButton

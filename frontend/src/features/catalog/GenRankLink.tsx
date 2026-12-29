@@ -16,6 +16,18 @@ export function Mentions({ brand, catalog }: { brand: Brand; catalog: Catalog })
   );
 }
 
+// 좁은 칸에 쓰는 짧은 링크
+export function GenRankCount({ brand, aiTotal }: { brand: Brand; aiTotal: number }) {
+  const text = `${aiTotal}곳 중 ${brand.aiMentions}곳`;
+  return brand.url ? (
+    <a href={brand.url} className={link} aria-label={`AI ${text}이 언급, GenRank.com에서 보기`}>
+      {text}
+    </a>
+  ) : (
+    <>{text}</>
+  );
+}
+
 // 자료 옆에 붙이는 출처와 측정 주
 export function GenRankSource({ catalog }: { catalog: Catalog }) {
   return (

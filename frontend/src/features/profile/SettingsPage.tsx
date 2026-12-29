@@ -64,7 +64,7 @@ function Settings({ account }: { account: Account }) {
     <div className="mx-auto max-w-5xl px-5 py-10 sm:px-8 md:py-14">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <h1 className="text-3xl font-bold">설정</h1>
-        <ButtonLink to="/app" variant="quiet" className="px-0!">
+        <ButtonLink to="/" variant="quiet" className="px-0!">
           추천으로 돌아가기
         </ButtonLink>
       </div>

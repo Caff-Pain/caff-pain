@@ -1,175 +1,526 @@
 /*
-  아까 마신 거까지: 화면의 기본 배치
-  카페에서 줄을 서 있는 동안 한 손으로 쓰는 화면이라, 휴대폰 한 화면(390px)을 먼저 만들고 768px부터 두 칸으로 넓힌다.
-  정보의 순서: 무엇을 하는 곳인지, 지금 답할 것 하나, 컵, 고를 음료, 다음에 할 일
+  Caff-Pain: 화면의 기본 배치
+  카페에서 줄을 서 있는 동안 한 손으로 쓰는 화면이라, 휴대폰 한 화면(390px)을 먼저 만들고 768px부터 두 칸으로 나눈다.
+  휴대폰: 컵 한 화면, 아래로 내리면 다음 음료, 메뉴 다섯 개는 엄지가 닿는 아래쪽
+  컴퓨터: 왼쪽은 컵, 오른쪽은 Hot과 Ice, 메뉴 다섯 개는 위쪽
 */
 
-/* 색: 로고의 커피와 반창고에서 가져왔다 */
+/* 색: 로고의 커피와 반창고에서 가져왔다. 온도를 나누는 두 색만 더했다 */
 :root {
-  --espresso: #24130e; /* 글자, 컵의 테두리, 고른 음료 */
-  --honey: #ffc83d; /* 첫 화면과 컵 화면의 바탕 */
-  --tangerine: #ff7a45; /* 당류, 중요한 버튼 */
+  --espresso: #24130e; /* 글자, 컵의 테두리, 누르는 버튼 */
+  --honey: #ffc83d; /* 컵이 놓인 자리 */
+  --tangerine: #ff7a45; /* 당류, 고른 메뉴 */
   --mocha: #6b4636; /* 카페인, 보조 글자 */
-  --butter: #fff1c9; /* 영수증, 음료를 고르는 자리 */
+  --rust: #a83a12; /* 당류의 숫자, 목표를 넘음 */
+  --butter: #fff1c9; /* 누르려는 줄 */
+  --hot: #ffcdbb;
+  --ice: #c9e8f2;
+  --line: #e8dcd6;
+  --head: 65px; /* 머리말의 높이 */
+  --tabs: 61px; /* 아래쪽 메뉴의 높이 */
   --side: 20px; /* 화면 양옆 여백 */
-  --gap: 8px; /* 붙어 있는 칸 사이 */
 }
 
-/* 글꼴은 하나만 쓰고 크기와 굵기로 순서를 나눈다: 제목 28/800, 답할 것 23/800, 음료 15/700, 설명 13/400 */
+/* 글꼴은 하나만 쓰고 크기와 굵기로 순서를 나눈다: 제목 22/800, 양 20/800, 음료 17/700, 설명 13/400 */
 body {
+  padding-bottom: var(--tabs);
   font-family: "Gothic A1", "Apple SD Gothic Neo", "Noto Sans KR", "Noto Sans CJK KR", sans-serif;
   color: var(--espresso);
   word-break: keep-all;
 }
 
-/* 첫 화면. 휴대폰에서는 머리말 아래를 꽉 채워 스크롤이 없다 */
-.first-screen {
+/* 메뉴 다섯 개. 휴대폰에서는 아래쪽에 붙어 있다 */
+.topnav {
+  display: none;
+}
+.tabbar {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 30;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  height: var(--tabs);
+  border-top: 1px solid var(--line);
+  background: #fff;
+}
+.tabbar a {
   display: flex;
-  min-height: calc(100svh - 4rem - 1px);
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  border-top: 3px solid transparent;
+  color: var(--mocha);
+  font-size: 0.75rem;
+  white-space: nowrap;
+}
+.tabbar svg {
+  width: 24px;
+  height: 24px;
+}
+.tabbar a[aria-current] {
+  border-color: var(--tangerine);
+  color: var(--espresso);
+  font-weight: 800;
+}
+
+/* 컵이 놓인 자리. 휴대폰에서는 머리말과 아래쪽 메뉴 사이를 꽉 채운다 */
+.home-cup {
+  display: flex;
+  flex-direction: column;
+  min-height: calc(100svh - var(--head) - var(--tabs));
+  padding: 16px var(--side) 10px;
   background: var(--honey);
 }
-.first-screen-in {
-  display: flex;
-  flex-direction: column;
-  width: 100%;
-  max-width: 64rem;
+.home-cup h1:not(.sr-only) {
+  max-width: 17em;
   margin-inline: auto;
-  padding: 20px var(--side) 16px;
-}
-
-/* 제목은 한 줄로 가로지르고, 답할 것과 컵은 나란히, 음료는 엄지가 닿는 아래쪽에 둔다. 남는 높이는 컵이 가진다 */
-.pour {
-  display: grid;
-  flex: 1;
-  grid-template:
-    "title title" auto
-    "ask cup" minmax(9rem, 1fr)
-    "drinks drinks" auto / 1fr auto;
-  gap: 12px;
-}
-.pour-title {
-  grid-area: title;
-  font-size: 1.75rem;
+  font-size: 1.375rem;
   font-weight: 800;
-  line-height: 1.25;
-  letter-spacing: -0.025em;
+  line-height: 1.3;
+  letter-spacing: -0.02em;
+  text-align: center;
+  text-wrap: balance;
 }
-.pour-ask {
-  grid-area: ask;
-  align-self: center;
-  scroll-margin-top: 5rem;
+.home-cup h1:not(.sr-only) + * {
+  margin-top: 6px;
 }
-.pour-ask strong {
-  display: block;
-  font-size: clamp(1.15rem, 6vw, 1.9rem);
-  font-weight: 800;
-  line-height: 1.2;
-  letter-spacing: -0.025em;
-}
-.pour-cup {
-  grid-area: cup;
-  display: flex;
-  flex-direction: column;
-  width: 42vw;
-  max-width: 11rem;
-}
-.pour-drinks {
-  grid-area: drinks;
-}
-
-/* 음료 칸. 두 줄로 놓아 네 가지가 한눈에 들어오고, 높이 64px라 흔들리는 손으로도 눌린다 */
-.drinks {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: var(--gap);
-}
-.drink {
+.home-down {
   display: flex;
   align-items: center;
-  gap: var(--gap);
-  width: 100%;
-  height: 100%;
-  min-height: 64px;
-  padding: 6px 10px;
-  border-radius: 4px;
-  background: #fff;
-  line-height: 1.25;
-  text-align: left;
-}
-.drink b {
-  display: block;
-  font-size: 0.9375rem;
+  justify-content: center;
+  gap: 6px;
+  min-height: 48px;
+  margin-top: 8px;
   font-weight: 700;
 }
-.drink small {
+
+/* 컵과 양. 컵이 남는 높이를 모두 가진다 */
+.today-cup {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+.today-glass {
+  position: relative;
+  flex: 1;
+  min-height: 12rem;
+}
+.amounts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  width: 100%;
+  max-width: 24rem;
+  margin-inline: auto;
+  border-top: 2px solid var(--espresso);
+  text-align: center;
+}
+.amounts > div {
+  padding: 8px 4px 2px;
+}
+.amounts > div + div {
+  border-left: 1px solid var(--espresso);
+}
+.amounts dt {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-size: 0.875rem;
+}
+.amounts dt svg {
+  width: 20px;
+  height: 16px;
+}
+.amounts dd {
+  font-size: 1.125rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.amounts dd > span {
+  font-weight: 800;
+}
+.amounts .caffeine {
+  color: var(--mocha);
+}
+.amounts .sugar {
+  color: var(--rust);
+}
+
+/* 다음 음료 다섯 잔 */
+.home-next {
+  padding: 20px var(--side) 24px;
+  scroll-margin-top: -15px;
+  min-height: calc(100svh - var(--head) - var(--tabs));
+}
+.home-next > h2 {
+  font-size: 1.375rem;
+  font-weight: 800;
+  line-height: 1.3;
+  letter-spacing: -0.02em;
+}
+.temps {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 12px;
+}
+.temp {
+  min-height: 44px;
+  padding-top: 3px;
+  border-bottom: 3px solid var(--mocha);
+  background: var(--line);
+  font-size: 1.0625rem;
+  font-weight: 700;
+  line-height: 38px;
+  text-align: center;
+}
+.temp-hot:not([aria-pressed="false"]) {
+  border-color: #d9420b;
+  background: var(--hot);
+}
+.temp-ice:not([aria-pressed="false"]) {
+  border-color: #2f8fb3;
+  background: var(--ice);
+}
+.picks li + li {
+  border-top: 1px solid var(--line);
+}
+.pick {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 60px;
+  padding: 6px 4px;
+  line-height: 1.3;
+  text-align: left;
+}
+.pick:hover,
+.finder-row:hover,
+.log-row:hover {
+  background: var(--butter);
+}
+.pick-no {
+  flex-shrink: 0;
+  width: 1.25rem;
+  font-size: 1.0625rem;
+  font-weight: 800;
+  text-align: center;
+}
+.pick b {
   display: block;
-  margin-top: 2px;
+  font-size: 1.0625rem;
+}
+.pick b span {
+  white-space: nowrap;
+  font-size: 0.875rem;
+  font-weight: 400;
+}
+.pick small {
+  display: block;
   color: var(--mocha);
   font-size: 0.8125rem;
 }
-.drink[aria-pressed="true"] {
-  background: var(--espresso);
-  color: #fff;
+.home-search {
+  display: flex;
+  gap: 6px;
+  margin-top: 8px;
+  padding: 5px;
+  border: 2px solid var(--espresso);
+  border-radius: 4px;
 }
-.drink[aria-pressed="true"] small {
-  color: #fff;
+.home-search:focus-within {
+  outline: 3px solid var(--rust);
+  outline-offset: 2px;
+}
+.home-search input {
+  flex: 1;
+  min-width: 0;
+  padding: 0 10px;
+  outline: none;
+}
+.home-search input::placeholder {
+  color: var(--mocha);
+}
+.home-source {
+  margin-top: 14px;
+}
+/* 기록 */
+.log-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-bottom: 10px;
+  border-bottom: 2px solid var(--espresso);
+}
+.log-head h1 {
+  font-size: 1.75rem;
+  font-weight: 800;
+}
+.log-head input {
+  min-height: 44px;
+  padding: 0 10px;
+  border: 1px solid var(--mocha);
+  border-radius: 4px;
+  font-weight: 700;
+}
+.log-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  min-height: 80px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+}
+.log-more {
+  flex-shrink: 0;
+  padding: 7px 10px 5px;
+  border: 1px solid var(--espresso);
+  border-radius: 4px;
+  font-size: 0.875rem;
+  font-weight: 700;
 }
 
-/* 화면을 꽉 채운 컵과 그 아래 고르는 자리 */
-.cup-screen {
-  display: flex;
-  flex-direction: column;
-  min-height: calc(100svh - 4rem - 1px);
-  scroll-margin-top: 4rem;
+/* 가운데에 뜨는 창 */
+.window {
+  width: min(24rem, calc(100vw - 32px));
+  max-height: calc(100dvh - 32px);
+  margin: auto;
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 2px solid var(--espresso);
+  border-radius: 6px;
+  background: #fff;
+  color: var(--espresso);
 }
-.cup-stage {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  padding-bottom: 12px;
+.window::backdrop {
+  background: rgb(36 19 14 / 0.7);
+}
+.window-close {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+}
+.pour-cup {
+  padding: 14px 16px 10px;
   background: var(--honey);
 }
-.cup-pick {
-  padding: 12px var(--side);
-  background: var(--butter);
+.pour-cup .today-glass {
+  min-height: min(27vh, 15rem);
+}
+.pour-cup .amounts dd {
+  font-size: 1rem;
+}
+.pour-info {
+  padding: 14px 18px 10px;
+}
+.facts {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1px;
+  margin-top: 12px;
+  border: 1px solid var(--line);
+  background: var(--line);
+  font-size: 0.875rem;
+}
+.facts > div {
+  padding: 8px 10px;
+  background: #fff;
+}
+.facts > .facts-full {
+  grid-column: 1 / -1;
+}
+.facts > .bg-apricot {
+  background: #ffd6c4;
+}
+.facts dt {
+  color: var(--mocha);
+  font-size: 0.8125rem;
+}
+.facts dd {
+  font-weight: 700;
+}
+.window-foot {
+  position: sticky;
+  bottom: 0;
+  border-top: 2px solid var(--espresso);
+  background: #fff;
+}
+.window-bar {
+  width: 100%;
+  min-height: 56px;
+  font-size: 1.125rem;
+  font-weight: 800;
+}
+.log-cup {
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: var(--honey);
+}
+.finder-filters {
+  position: sticky;
+  top: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-content: start;
+  gap: 8px;
+  padding: 14px 16px 10px;
+  border-bottom: 2px solid var(--espresso);
+  background: #fff;
+}
+.finder-list {
+  min-height: 50vh;
+  padding: 0 16px 16px;
+}
+.finder-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 64px;
+  padding: 8px 2px;
+  border-top: 1px solid var(--line);
+  line-height: 1.3;
+  text-align: left;
 }
 
-/* 컴퓨터: 왼쪽에서 고르고 오른쪽에서 큰 컵을 본다 */
+/* 컴퓨터: 왼쪽은 컵, 오른쪽은 고르는 자리 */
 @media (min-width: 768px) {
-  .first-screen {
-    display: block;
-    min-height: 0;
+  body {
+    padding-bottom: 0;
   }
-  .first-screen-in {
-    padding: 56px 32px 96px;
+  .tabbar {
+    display: none;
   }
-  .pour {
-    grid-template:
-      "title cup" auto
-      "ask cup" auto
-      "drinks cup" auto / 1fr 22rem;
-    gap: 32px 64px;
+  .topnav {
+    display: flex;
+    margin-left: auto;
   }
-  .pour-title {
-    font-size: 3rem;
-  }
-  .pour-ask strong {
-    font-size: 2.25rem;
-  }
-  .pour-cup {
-    width: 100%;
-    max-width: none;
-  }
-  .cup-screen {
-    flex-direction: row;
-  }
-  .cup-stage {
-    padding-bottom: 32px;
-  }
-  .cup-pick {
+  .topnav a {
     display: flex;
     align-items: center;
-    width: 27rem;
-    padding: 24px 32px;
+    min-height: 44px;
+    padding: 0 clamp(8px, 1.6vw, 22px);
+    white-space: nowrap;
+  }
+  .topnav a + a {
+    background: linear-gradient(var(--mocha) 0 0) left / 1px 14px no-repeat;
+  }
+  .topnav a:hover,
+  .topnav a[aria-current] {
+    text-decoration: underline;
+    text-decoration-color: var(--tangerine);
+    text-decoration-thickness: 3px;
+    text-underline-offset: 8px;
+  }
+  .topnav a[aria-current] {
+    font-weight: 800;
+  }
+  .home {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    min-height: calc(100svh - var(--head));
+  }
+  .home-cup {
+    position: sticky;
+    top: var(--head);
+    min-height: 34rem;
+    max-height: calc(100svh - var(--head));
+    padding: 28px 32px 24px;
+  }
+  .home-cup h1:not(.sr-only) {
+    font-size: 1.625rem;
+  }
+  .home-cup h1:not(.sr-only) + * {
+    margin-top: 18px;
+  }
+  .amounts dd {
+    font-size: 1.375rem;
+  }
+  .home-next {
+    min-height: 0;
+    max-width: 60rem;
+    padding: 28px 40px;
+  }
+  .home-lists {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    margin-top: 14px;
+  }
+  .home-lists > div {
+    padding-right: 20px;
+  }
+  .home-lists > div + div {
+    padding: 0 0 0 20px;
+    border-left: 1px solid var(--espresso);
+  }
+  .home-search {
+    margin-top: 14px;
+  }
+  .window-wide {
+    width: min(52rem, calc(100vw - 64px));
+  }
+  .window-body {
+    display: grid;
+    grid-template-columns: 5fr 6fr;
+  }
+  .pour-cup {
+    padding: 28px 24px 20px;
+  }
+  .pour-cup .today-glass {
+    min-height: 17rem;
+  }
+  .pour-info {
+    padding: 28px 28px 20px;
+  }
+  .window-ask {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 24px;
+    min-height: 76px;
+    padding: 12px 28px;
+  }
+  .finder {
+    display: grid;
+    grid-template-columns: 17rem 1fr;
+    height: min(36rem, calc(100dvh - 72px));
+  }
+  .finder-filters {
+    grid-template-columns: 1fr;
+    gap: 14px;
+    padding: 24px;
+    border-right: 1px solid var(--espresso);
+    border-bottom: 0;
+  }
+  .finder-filters > * {
+    grid-column: 1;
+  }
+  .finder-list {
+    padding: 14px 56px 20px 24px;
+    overflow: auto;
+  }
+}
+
+/* 한쪽 화면에만 나오는 것 */
+@media (min-width: 768px) {
+  .phone-only {
+    display: none !important;
+  }
+}
+@media (max-width: 767.98px) {
+  .pc-only {
+    display: none !important;
   }
 }

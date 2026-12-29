@@ -12,7 +12,7 @@ export function AboutPage() {
             <h2 className="text-xl font-bold">왜 만들었나요?</h2>
             <p className="mt-3">
               오후에 두 번째 커피를 고를 때 필요한 건 인기 순위만이 아니에요. 오늘 당류와 카페인을 얼마나 먹었는지, 피해야 할 성분이
-              있는지에 따라 맞는 음료가 달라져요. {SITE.service}는 그 조건을 AI 추천에 더해요.
+              있는지에 따라 맞는 음료가 달라져요. {SITE.service}은 그 조건을 AI 추천에 더해요.
             </p>
           </section>
           <section>
@@ -46,7 +46,7 @@ export function AboutPage() {
 
 export function CriteriaPage() {
   return (
-    <Page title="추천 기준" lead="음료마다 여섯 조건을 확인하고, 맞는 개수가 많은 순서로 보여 줘요.">
+    <Page title="추천 기준" lead="조건에 맞는 음료만 남긴 다음, 내 기록과 AI 추천으로 순서를 정해요.">
       <dl className="divide-y divide-line border-y border-line">
         {CRITERIA.map((c) => (
           <div key={c.name} className="grid gap-2 py-6 md:grid-cols-[12rem_1fr]">

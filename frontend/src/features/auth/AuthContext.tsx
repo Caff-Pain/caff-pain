@@ -3,7 +3,7 @@ import * as api from "../../api/account";
 import { ApiError } from "../../api/client";
 import { clearSeen } from "../catalog/lastSeen";
 import type { Account } from "../profile/types";
-import { clearDay } from "../recommend/dayLog";
+import { clearDay } from "../log/dayLog";
 import { endGuest, GUEST, isGuest, rememberGuest } from "./guest";
 
 // loading: 로그인 확인 중, offline: 서버에 닿지 못함, signup: 카카오 로그인은 했고 프로필이 없음

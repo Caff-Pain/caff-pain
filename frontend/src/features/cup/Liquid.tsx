@@ -59,6 +59,7 @@ const calm = (): number[][] => LIQUIDS.map(() => Array<number>(POINTS + 1).fill(
 export function Liquid({
   box,
   levels,
+  marks = null,
   ice,
   angle,
   wake,
@@ -66,6 +67,8 @@ export function Liquid({
   box: Box;
   // 카페인과 당류의 높이 (0~1)
   levels: [number, number];
+  // 다음 잔을 부었을 때의 높이. 점선으로 미리 보여 준다
+  marks?: [number, number] | null;
   // 얼음 한 변의 길이. 얼음이 없으면 0
   ice: number;
   angle: RefObject<number>;
@@ -74,8 +77,8 @@ export function Liquid({
 }) {
   const root = useRef<SVGGElement>(null);
   const now = useRef({ levels: [...levels], tilt: 0, spin: 0, waves: calm(), speeds: calm() });
-  const goal = useRef({ box, levels, ice });
-  goal.current = { box, levels, ice };
+  const goal = useRef({ box, levels, marks, ice });
+  goal.current = { box, levels, marks, ice };
   const frame = useRef(0);
   // 높은 쪽을 뒤에, 낮은 쪽을 앞에 그려야 둘 다 보인다
   const order = levels[0] >= levels[1] ? [0, 1] : [1, 0];
@@ -84,13 +87,17 @@ export function Liquid({
     const el = root.current;
     if (!el) return;
     const s = now.current;
-    const { box: b, ice: size } = goal.current;
+    const { box: b, ice: size, marks: next } = goal.current;
     const higher = s.levels[0] >= s.levels[1] ? 0 : 1;
     const state = { slope: slopeOf(b, s.levels[higher], s.tilt), waves: s.waves };
     LIQUIDS.forEach((_, i) => {
       const line = surface(b, s.levels[i], i, state);
       el.querySelector(`[data-body="${i}"]`)?.setAttribute("d", body(b, line));
       for (const path of el.querySelectorAll(`[data-line="${i}"]`)) path.setAttribute("d", `M${line}`);
+      if (next) {
+        const mark = `M${surface(b, next[i], i, state)}`;
+        for (const path of el.querySelectorAll(`[data-mark="${i}"]`)) path.setAttribute("d", mark);
+      }
     });
     el.querySelectorAll("rect").forEach((cube, n) => cube.setAttribute("transform", afloat(b, size, s.levels[higher], higher, n, state)));
   }, []);
@@ -180,6 +187,12 @@ export function Liquid({
         <g key={kind.id} fill="none" strokeLinejoin="round">
           <path data-line={i} d={`M${lines[i]}`} stroke="#fff" strokeWidth={thick * 2.1} />
           <path data-line={i} d={`M${lines[i]}`} stroke={kind.line} strokeWidth={thick} />
+          {marks && marks[i] > levels[i] + 0.004 && (
+            <>
+              <path data-mark={i} d={`M${surface(box, marks[i], i, flat)}`} stroke="#fff" strokeWidth={thick * 2} />
+              <path data-mark={i} d={`M${surface(box, marks[i], i, flat)}`} stroke={kind.line} strokeWidth={thick} strokeDasharray={`${thick * 1.6} ${thick * 1.4}`} />
+            </>
+          )}
         </g>
       ))}
     </g>

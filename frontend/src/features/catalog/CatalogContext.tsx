@@ -48,7 +48,7 @@ export function WithCatalog({ children }: { children: (catalog: Catalog) => Reac
   const { catalog, error, slow, retry } = useCatalog();
   if (catalog?.brands.length && catalog.drinks.length) return children(catalog);
   return (
-    <div className="py-10">
+    <div className="mx-auto max-w-5xl px-5 py-10 sm:px-8">
       {catalog ? <NoData onRetry={retry} /> : error ? <LoadError message={error} onRetry={retry} /> : <Loading slow={slow} />}
     </div>
   );

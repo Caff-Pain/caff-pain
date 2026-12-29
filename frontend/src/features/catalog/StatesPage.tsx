@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { Page } from "../../components/layout/Page";
 import { ButtonLink } from "../../components/ui/Button";
-import { NoResult } from "../recommend/NoResult";
+import { NoResult } from "../home/NoResult";
 import { useCatalog } from "./CatalogContext";
 import { Loading, LoadError, NoData, SavedNotice } from "./DataStates";
 import { weeks } from "./format";
@@ -31,7 +31,7 @@ export function StatesPage() {
       shows: <NoData onRetry={retry} />,
     },
     {
-      when: "피할 성분을 빼니 남은 음료가 없을 때",
+      when: "하루 목표나 피할 성분 때문에 권할 음료가 없을 때",
       does: "조건에 안 맞는 음료를 억지로 추천하지 않아요.",
       shows: <NoResult />,
     },
