@@ -1,4 +1,4 @@
-# 아까 마신 거까지 (백엔드)
+# Caff-Pain 백엔드
 
 FastAPI와 PostgreSQL을 씁니다.
 
