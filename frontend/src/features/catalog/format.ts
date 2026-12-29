@@ -10,3 +10,5 @@ export const weeks = ({ fromWeek, toWeek }: Pick<Catalog, "fromWeek" | "toWeek">
 
 // 좁은 칸에서 낱말 중간이 아니라 읽기 좋은 곳에서 줄을 바꾸게 한다
 export const shortName = (name: string) => name.replace(/(플레이스|MGC커피)$/, "\u200b$1");
+
+export const mapUrl = (brand: string) => `https://map.kakao.com/link/search/${encodeURIComponent(brand)}`;

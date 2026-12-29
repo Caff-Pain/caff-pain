@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { DrinkIcon } from "../../components/ui/DrinkIcon";
 import { Modal } from "../../components/ui/Modal";
+import { mapUrl } from "../catalog/format";
 import type { Brand, Drink } from "../catalog/types";
 import { today } from "../log/dayLog";
 import type { Allergen } from "../profile/types";
@@ -40,7 +41,7 @@ export function OrderCard({ brand, drink, allergies, onClose }: { brand: Brand; 
             : "피할 성분이 있으면 주문할 때 매장에 다시 확인해 주세요."}
         </p>
         <OldNote checkedAt={drink.checkedAt} />
-        <a href={`https://map.kakao.com/link/search/${encodeURIComponent(brand.name)}`} className="mt-2 inline-flex min-h-11 items-center font-bold underline underline-offset-4">
+        <a href={mapUrl(brand.name)} className="mt-2 inline-flex min-h-11 items-center font-bold underline underline-offset-4">
           가까운 {brand.name} 찾기
         </a>
       </div>

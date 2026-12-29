@@ -8,6 +8,8 @@
     <!-- /seo -->
     <meta name="theme-color" content="#ff7a45" />
     <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/icon-192.png" />
+    <link rel="manifest" href="/site.webmanifest" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -15,9 +17,9 @@
       href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@400;500;700;800;900&display=swap"
     />
     <script>
-      // 이미 시작한 사람에게는 처음 화면을 잠깐도 보여 주지 않는다
+      // 기록이 있는 사람에게는 예시 컵을 잠깐도 보여 주지 않는다
       try {
-        if (localStorage.getItem("caffpain.started") || location.search.includes("d=")) document.documentElement.classList.add("started");
+        if (localStorage.getItem("caffpain.days") || location.search.includes("d=")) document.documentElement.classList.add("mine");
       } catch {}
     </script>
   </head>

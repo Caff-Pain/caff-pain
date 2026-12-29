@@ -32,6 +32,7 @@ function checkReadme() {
     without(front, ["/api/v2/categories/places-cafes/matrix", "/api/v2/categories/places-cafes/questions", "/api/v2/questions/results"]),
   );
   check("README 앞부분: 느린 응답, 빈 결과, API 오류", without(front, ["4초", "비었", "API 오류", "다시 시도", "/states"]));
+  check("README: 고르면 달라지는 결과", without(text, ["달라지는 추천", "suggest.ts", "versus.ts", "주문 화면 열기"]));
   check("README: 휴대폰과 디자인", without(text, ["390px", "명암비", "design.css"]));
 
   // 코드가 바뀌었는데 문서가 예전 내용으로 남아 있지 않은지
@@ -76,6 +77,11 @@ function checkPages() {
   check("페이지: 저마다 다른 제목", repeated(/<title>([^<]+)/));
   check("페이지: 저마다 다른 설명", repeated(/name="description" content="([^"]+)/));
   check("페이지: 첫 HTML에 든 글꼴, 색, 휴대폰 배치", bad((h) => without(h, ["<style>", "--honey", "font-family", "@media (min-width: 768px)"]).length === 0));
+
+  // 처음 온 사람이 설명을 읽거나 버튼을 누르지 않아도 결과와 할 일이 보여야 한다
+  check("첫 화면: 한 줄 설명, 채워진 예시 컵, 추천, 할 일", without(page("index.html").replaceAll("<!-- -->", ""), ["다음 카페 음료를 골라 드려요", "예시: ", "다음 음료 추천", "안에서 골랐어요", "주문 화면 열기", "map.kakao.com"]));
+
+  check("첫 화면: AI와 내 컵 비교, 찾은 사실, 다시 올 이유, 자료 상태", without(page("index.html").replaceAll("<!-- -->", ""), ["AI 말대로 한 잔 더 마시면?", "내 컵대로", "넘쳐요", "카페보다 카페인이", "라떼 한 잔의 카페인", "내일은 새 컵이 나와요", "4초 넘게 늦거나, 결과가 비었거나, API 오류"]));
 
   const data = pages.filter((p) => /^\/$|^$|^\/(brands|after|picks|answers)/.test(p.u));
   check("자료가 있는 페이지: GenRank.com 링크", data.filter((p) => !/href="https:\/\/www\.genrank\.com\/ko-kr\/[ceq]\//.test(p.html)).map((p) => p.u));
