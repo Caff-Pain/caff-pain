@@ -35,6 +35,8 @@ function checkReadme() {
   check("README: 고르면 달라지는 결과", without(text, ["달라지는 추천", "suggest.ts", "versus.ts", "주문 화면 열기"]));
   check("README: 휴대폰과 디자인", without(text, ["390px", "명암비", "design.css"]));
 
+  check("README: 화면을 잰 결과", without(text, ["measure.mjs", "docs/measured.md", "| 휴대폰 390×844 | 0px |", "| 작은 휴대폰 320×568 | 0px |"]));
+
   // 코드가 바뀌었는데 문서가 예전 내용으로 남아 있지 않은지
   const genrank = join(REPO, "backend/app/brands/genrank.py");
   if (existsSync(genrank)) {

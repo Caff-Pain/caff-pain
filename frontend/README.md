@@ -23,6 +23,8 @@ npm run preview
 
 http://localhost:5173 에서 배포될 결과를 확인합니다. 빌드할 때 백엔드에서 음료 자료를 받아 페이지마다 내용이 든 HTML, `sitemap.xml`, `robots.txt`를 만들기 때문에 백엔드가 켜져 있어야 합니다. 마지막에 `scripts/check.mjs`가 README와 모든 페이지에 빠진 것이 없는지 확인하고, 빠졌으면 멈춥니다.
 
+`npm run measure`는 만들어진 화면을 크롬으로 열어 가로 넘침, 버튼 크기, 글자 대비를 재고 [`docs/measured.md`](../docs/measured.md)에 적습니다. 크롬을 찾지 못하면 `CHROME_PATH`에 크롬 위치를 적습니다.
+
 | 환경 변수 | 내용 | 넣지 않으면 |
 | --- | --- | --- |
 | `VITE_API_URL` | 백엔드 주소 | `http://localhost:8000` |
