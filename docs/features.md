@@ -69,7 +69,21 @@
 
 ## AI가 안 한 말
 
-![AI 답변 24개에 카페인 양, 당류, 알레르기 이야기는 한 번도 없었습니다](images/answers.png)
+![커피를 물은 AI 답변은 84개 중 1개, 에너지 음료를 물은 답변은 42개 중 13개가 카페인 양을 알려 주었습니다](images/answers.png)
+
+### 커피와 에너지 음료
+
+| 2026.12.27 주 답변 | 질문 | 답변 | 카페인 양을 알려 준 답변 |
+| :--- | :--- | :--- | :--- |
+| 커피 | 14개 | 84개 | **1개** (디카페인 원액의 0 mg) |
+| 에너지 및 스포츠 음료 | 7개 | 42개 | **13개** |
+
+- **어디서 가져왔나요**: GenRank.com의 [카페](https://www.genrank.com/ko-kr/c/places-cafes), 커피(`products-food-coffee`), 에너지 및 스포츠 음료(`products-food-energy-drinks`) 카테고리에서 AI 6곳이 낸 답변 원문입니다.
+- **센 방법**: 카페인이라는 말 바로 옆에 mg을 적은 문장이 있으면 셉니다. `카페인, 타우린 1000mg`이나 하루 권고량 400 mg은 세지 않습니다. 코드는 [`answers/service.py`](../backend/app/answers/service.py)의 `says_amount()`입니다.
+- **뺀 질문**: 카페인이나 디카페인을 직접 물은 질문은 뺐습니다. 물어서 답한 것과 스스로 알려 준 것은 다르기 때문입니다.
+- **한계**: 한 주의 답변이고 질문의 종류가 같지 않습니다. AI가 카페인 양을 모른다는 뜻은 아닙니다. 매주 새 답변으로 다시 세고, 차이가 두 배보다 작아지면 이 사실은 화면에서 사라집니다.
+
+### 카페를 물은 답변
 
 AI에게 카페를 물으면 어디가 맛있는지는 말해 줍니다. 두 번째 잔을 고를 때 필요한 말도 해 주는지, GenRank.com이 공개한 답변 원문을 읽고 세었습니다.
 
@@ -80,7 +94,7 @@ AI에게 카페를 물으면 어디가 맛있는지는 말해 줍니다. 두 번
 | 당류 | 24개 중 0개 |
 | 알레르기 | 24개 중 0개 |
 
-- **센 방법**: 2026.12.27 주에 커피를 물은 질문 4개([순위](https://www.genrank.com/ko-kr/q/cafes-best-general), [저가 커피](https://www.genrank.com/ko-kr/q/cafes-transactional-general), [프리미엄](https://www.genrank.com/ko-kr/q/cafes-best-general-2), [스페셜티](https://www.genrank.com/ko-kr/q/cafes-best-general-7))에 AI 6곳이 낸 답변 24개를 대상으로 했습니다. 찾은 낱말은 [`answers/service.py`](../backend/app/answers/service.py)에 있습니다.
+- **센 방법**: 2026.12.27 주에 카페의 커피를 물은 질문 4개([순위](https://www.genrank.com/ko-kr/q/cafes-best-general), [저가 커피](https://www.genrank.com/ko-kr/q/cafes-transactional-general), [프리미엄](https://www.genrank.com/ko-kr/q/cafes-best-general-2), [스페셜티](https://www.genrank.com/ko-kr/q/cafes-best-general-7))에 AI 6곳이 낸 답변 24개를 대상으로 했습니다. 찾은 낱말은 [`answers/service.py`](../backend/app/answers/service.py)에 있습니다.
 - **AI마다 말하는 카페가 다릅니다.** 라떼 한 잔 뒤에 음료가 가장 많이 남는 카페는 스타벅스(57개 중 20개)인데, 최근 4주 ChatGPT 답변에는 스타벅스가 한 번도 나오지 않았습니다.
 - **내가 쓰는 AI로 보기**: ChatGPT, 네이버, Claude처럼 평소 쓰는 AI를 고르면, 그 AI가 자주 말한 카페를 따라갔을 때 두 번째 잔이 몇 개 남는지 보여 줍니다.
 - **보기**: [AI가 안 한 말](https://caff-pain.vercel.app/answers). 화면의 숫자는 매주 새 답변으로 다시 셉니다.

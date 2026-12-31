@@ -37,7 +37,7 @@ export function AnswerNote({ check }: { check: AnswerCheck }) {
   return (
     <div className="text-sm text-mocha">
       <p>
-        GenRank.com이 {check.week.replaceAll("-", ".")} 주에 커피를 물은 질문 {check.questions.length}개의 AI 답변 {total}개에서 낱말이
+        GenRank.com이 {check.week.replaceAll("-", ".")} 주에 카페의 커피를 물은 질문 {check.questions.length}개의 AI 답변 {total}개에서 낱말이
         나오는지 세었어요. 카페인 양은 숫자와 mg을 함께 적었을 때만 세요. 질문을 누르면 답변 원문을 볼 수 있어요.
       </p>
       <ul className="mt-2 flex flex-wrap gap-x-5">

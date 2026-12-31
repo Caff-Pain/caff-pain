@@ -1,6 +1,6 @@
 import { Link } from "react-router";
 import { lattes } from "../after/after";
-import { found, totalAnswers } from "../answers/words";
+import { AmountGap } from "../answers/AmountGap";
 import { round1, shortName } from "../catalog/format";
 import { GenRankSource } from "../catalog/GenRankLink";
 import type { Catalog } from "../catalog/types";
@@ -16,23 +16,21 @@ export function Discovery({ catalog }: { catalog: Catalog }) {
   const same = round1(most.per / least.per);
   const top = Math.max(...rows.map((r) => r.mg));
   const said = Math.max(1, most.brand.answers);
-  const check = catalog.answers;
 
   return (
     <section className="found" aria-labelledby="found-title">
       <div className="found-in">
-        <h2 id="found-title">
+        <h2 id="found-title" className="sr-only">
+          자료에서 찾은 사실
+        </h2>
+        <AmountGap catalog={catalog} as="h3" />
+        <h3>
           {times >= 1.5
             ? `AI가 가장 많이 말한 카페의 라떼는, 가장 적게 말한 카페보다 카페인이 ${times}배예요`
             : "AI가 많이 말한 카페라고 라떼의 카페인이 더 많지는 않아요"}
-        </h2>
+        </h3>
         <p className="found-lead">
           {times >= 1.5 && `${most.brand.name} ${most.mg} mg, ${least.brand.name} ${least.mg} mg. 5개 카페를 견준 결과이고, 컵 크기를 똑같이 100 mL로 맞춰도 ${same}배예요. `}
-          {!!check?.ais.length && (
-            <>
-              그런데 커피를 물은 AI 답변 {totalAnswers(check)}개 중 카페인 양을 알려 준 답변은 <strong>{found(check, "caffeineAmount")}개</strong>였어요.
-            </>
-          )}
         </p>
         <table>
           <caption className="sr-only">카페마다 AI 답변에 나온 횟수와 따뜻한 카페라떼 한 잔의 카페인</caption>

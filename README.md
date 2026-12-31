@@ -48,7 +48,7 @@ http://localhost:5173 을 엽니다.
 | 경로 | 쓰는 곳 |
 | :--- | :--- |
 | `GET https://www.genrank.com/api/v2/categories/places-cafes/matrix?language=ko&limit=50` | 카페가 나온 AI 답변 수, 다음 음료의 추천 순서, 측정 주 |
-| `GET https://www.genrank.com/api/v2/categories/places-cafes/questions?language=ko` | 커피를 물은 질문 고르기 |
+| `GET https://www.genrank.com/api/v2/categories/places-cafes/questions?language=ko` | 커피를 물은 질문 고르기. 커피(`products-food-coffee`), 에너지 음료(`products-food-energy-drinks`)도 받음 |
 | `GET https://www.genrank.com/api/v2/questions/results?slugs=...&language=ko` | AI 6곳의 답변 원문에서 낱말 세기 |
 
 언급 수는 한 시간, 답변은 하루 동안 저장해 쓰고 다시 받습니다. 매일 오전 6시 17분에는 화면도 다시 만들어 새 측정 주를 반영합니다. 키는 백엔드 환경 변수에만 있습니다. 숫자 옆의 링크를 누르면 GenRank.com의 해당 페이지가 열립니다.
@@ -118,9 +118,10 @@ http://localhost:5173 을 엽니다.
 
 ## 6. 데이터에서 찾은 사실
 
+- **AI는 에너지 음료의 카페인은 종종 알려 주지만, 커피의 카페인은 거의 말하지 않습니다.** 카페인을 직접 묻지 않은 답변 126개를 읽었더니 카페인 양을 mg으로 알려 준 답변이 에너지 음료는 42개 중 13개, 커피는 84개 중 1개였습니다. 아이스 아메리카노 한 잔에는 150~236 mg이 들어 있습니다. [첫 화면에서 보기](https://caff-pain.vercel.app)
 - **AI가 가장 많이 말한 카페의 라떼는, 가장 적게 말한 카페보다 카페인이 3.3배입니다.** 5개 카페 가운데 AI 답변 57개에 나온 컴포즈커피는 247.75 mg, 29개에 나온 스타벅스는 75 mg입니다. 100 mL로 맞춰도 2배입니다. [첫 화면의 표에서 보기](https://caff-pain.vercel.app)
 - **AI가 가장 많이 말한 카페에서 라떼를 마시면, 두 번째 잔은 가장 적게 남습니다.** 최근 4주 AI 답변 57개에 나온 컴포즈커피의 카페라떼 한 잔 뒤에는 음료 57개 중 4개, 답변 29개에 나온 스타벅스의 카페 라떼 뒤에는 20개가 남습니다. [메뉴판에서 보기](https://caff-pain.vercel.app/after)
-- **커피를 물은 AI 답변 24개에 카페인 양, 당류, 알레르기 이야기는 한 번도 없었습니다.** [답변에서 보기](https://caff-pain.vercel.app/answers)
+- **카페를 물은 AI 답변 24개에 당류, 알레르기 이야기는 한 번도 없었습니다.** [답변에서 보기](https://caff-pain.vercel.app/answers)
 
 GenRank.com 2026.12.06~2026.12.27 주 측정, 하루 목표를 당류 50 g, 카페인 200 mg으로 정한 예시입니다. 음료 57개의 수치는 카페 공식 자료에서 옮겨 [`drinks.json`](backend/app/catalog/drinks.json)에 원본 주소와 확인한 날짜를 적었습니다. 센 방법과 한계는 [기능 문서](docs/features.md)에 있습니다.
 
