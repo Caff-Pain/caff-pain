@@ -79,7 +79,7 @@ erDiagram
 │       └── refresh.yml         매일 화면 다시 빌드
 ├── backend
 │   ├── app
-│   │   ├── answers             AI 답변에서 낱말 세기
+│   │   ├── answers             AI 답변에서 낱말 세기, 답변 원문
 │   │   ├── auth                카카오 로그인, 토큰
 │   │   ├── brands              GenRank.com API 연결
 │   │   │   ├── genrank.py
@@ -112,7 +112,8 @@ erDiagram
 │       ├── components          공통 화면 조각
 │       ├── features
 │       │   ├── after           한 잔이 지운 메뉴
-│       │   ├── answers         AI가 안 한 말
+│       │   ├── answers         AI가 안 한 말, 질문별 답변
+│       │   ├── redpen          AI 답변에 빠진 카페인 적기
 │       │   ├── auth            로그인, 회원가입
 │       │   ├── catalog         카페별, 조건별 음료
 │       │   ├── cup             오늘의 컵, 기울기 센서
