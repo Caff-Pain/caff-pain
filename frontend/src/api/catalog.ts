@@ -1,6 +1,6 @@
 // GenRank의 AI 추천 브랜드와 음료 자료
 import { aiName } from "../features/answers/aiNames";
-import type { Ai, Brand, Catalog, Drink } from "../features/catalog/types";
+import type { Ai, AnswerCheck, Brand, Catalog, Drink } from "../features/catalog/types";
 import { request } from "./client";
 
 interface CatalogDto {
@@ -26,6 +26,7 @@ interface CatalogDto {
     week: string;
     questions: { text: string; url: string }[];
     ais: (Ai & { answers: number; caffeine: number; caffeine_amount: number; sugar: number; allergy: number })[];
+    compare?: AnswerCheck["compare"];
   } | null;
 }
 

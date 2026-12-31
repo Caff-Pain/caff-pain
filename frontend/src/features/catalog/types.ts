@@ -45,10 +45,19 @@ export interface AiAnswers extends Ai {
   allergy: number;
 }
 
+// 카페인 양을 숫자로 알려 준 답변 수
+export interface AmountCount {
+  questions: { text: string; url: string }[];
+  answers: number;
+  amounts: number;
+}
+
 export interface AnswerCheck {
   week: string;
   questions: { text: string; url: string }[];
   ais: AiAnswers[];
+  // 커피와 에너지 음료를 물은 답변의 비교. 받지 못했으면 없다
+  compare?: { coffee: AmountCount; energy: AmountCount } | null;
 }
 
 export interface Catalog {

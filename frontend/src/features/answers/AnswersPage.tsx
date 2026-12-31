@@ -7,7 +7,8 @@ import { WithCatalog } from "../catalog/CatalogContext";
 import { GenRankSource } from "../catalog/GenRankLink";
 import { AnswerDots, AnswerNote } from "./AnswerDots";
 import { ByAi } from "./ByAi";
-import { headline } from "./words";
+import { AmountGap } from "./AmountGap";
+import { gapOf, headline } from "./words";
 
 // AI 답변 원문에서 빠진 말을 찾는다
 export function AnswersPage() {
@@ -24,6 +25,7 @@ export function AnswersPage() {
               <Slides
                 label="AI가 안 한 말"
                 slides={[
+                  ...(check && gapOf(check) ? [{ id: "gap", title: "찾은 사실", content: <AmountGap catalog={catalog} /> }] : []),
                   {
                     id: "words",
                     title: "이번 주 답변",
