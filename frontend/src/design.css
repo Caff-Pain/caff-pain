@@ -370,6 +370,88 @@ body {
   background: var(--espresso);
   color: #fff;
 }
+.versus-ask {
+  margin-top: 6px;
+}
+.versus-then {
+  margin-top: 22px;
+  font-size: 1.125rem;
+  font-weight: 800;
+}
+
+/* AI 답변 위에 빨간펜으로 적은 카페인 */
+.pen {
+  margin-top: 14px;
+  padding: 4px 0 4px 2px;
+  border-block: 2px solid var(--espresso);
+}
+.pen p {
+  padding: 10px 0;
+  line-height: 1.9;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+.pen p + p {
+  border-top: 1px dashed var(--mocha);
+}
+.pen mark {
+  padding-bottom: 1px;
+  border-bottom: 3px solid var(--rust);
+  background: none;
+  color: inherit;
+  font-weight: 700;
+}
+.pen ins {
+  display: inline-block;
+  margin: 0 2px 0 5px;
+  color: var(--rust);
+  font-size: 0.9375rem;
+  font-weight: 800;
+  text-decoration: none;
+}
+.pen ins[data-over] {
+  padding: 0 7px;
+  background: var(--rust);
+  color: #fff;
+}
+.pen-sum {
+  margin-top: 10px;
+  font-size: 0.9375rem;
+}
+.pen-sum a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.paste summary {
+  min-height: 48px;
+  align-content: center;
+  font-weight: 700;
+  cursor: pointer;
+}
+.paste label {
+  display: block;
+  font-size: 0.875rem;
+}
+.paste textarea {
+  width: 100%;
+  margin-top: 8px;
+  padding: 10px;
+  border: 1px solid var(--espresso);
+  border-radius: 4px;
+}
+.paste textarea::placeholder {
+  color: var(--mocha);
+}
+.paste-go {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
 .versus-cups {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -390,7 +472,7 @@ body {
 .versus-side[data-over="true"] {
   background: #ffb393;
 }
-.versus-side h3 {
+.versus-side h4 {
   font-size: 1rem;
   font-weight: 800;
 }

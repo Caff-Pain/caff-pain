@@ -1,7 +1,7 @@
 import { countLeft, DAY_GOAL, isKnown } from "../features/after/after";
-import { headline } from "../features/answers/words";
+import { countMarks, headline, questionTitle } from "../features/answers/words";
 import { PICKS } from "../features/catalog/picks";
-import type { Catalog } from "../features/catalog/types";
+import type { AnswerSet, Catalog } from "../features/catalog/types";
 import { SITE } from "./site";
 
 export interface PageMeta {
@@ -10,13 +10,16 @@ export interface PageMeta {
   description: string;
   // public 폴더의 공유 그림
   image: string;
+  // 질문 페이지에 함께 넣을 답변
+  answers?: AnswerSet;
 }
 
 const og = (name: string) => `/og/${name}.png`;
 const withSite = (title: string) => `${title} | ${SITE.service}`;
 
 // 검색엔진이 읽을 페이지. 빌드할 때 페이지마다 HTML을 만든다
-export function publicPages({ brands, drinks, answers }: Catalog): PageMeta[] {
+export function publicPages(catalog: Catalog, sets: AnswerSet[] = []): PageMeta[] {
+  const { brands, drinks, answers } = catalog;
   const names = brands.map((b) => b.name).join(", ");
   return [
     {
@@ -50,6 +53,14 @@ export function publicPages({ brands, drinks, answers }: Catalog): PageMeta[] {
       description: "AI 6곳에 카페를 물었을 때 실제로 돌아온 답변에서, 카페인과 당류, 알레르기를 말한 답변이 몇 개인지 세었어요.",
       image: og("answers"),
     },
+    // 우리가 아는 카페가 한 번도 나오지 않은 질문은 만들지 않는다
+    ...sets.filter((set) => countMarks(set, catalog)).map((set) => ({
+      path: `/answers/${set.slug}`,
+      title: withSite(`${set.question.text} AI 답변에 빠진 카페인`),
+      description: `“${set.question.text}” ${questionTitle(set, catalog)}`,
+      image: og("answers"),
+      answers: set,
+    })),
     {
       path: "/log",
       title: withSite("오늘 마신 음료 기록"),

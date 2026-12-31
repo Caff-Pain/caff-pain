@@ -20,34 +20,37 @@ export function WeekCups({ days, find, goal }: { days: DayLog[]; find: (ids: str
         </p>
         <Link to="/log">기록 보기</Link>
       </div>
-      <ol>
-        {cups.map(({ label, cup }) => {
-          const [caffeine, sugar] = [Math.min(cup.ratios.caffeine, 1), Math.min(cup.ratios.sugar, 1)].map((r) => 44 - r * 32);
-          const [back, front] = caffeine < sugar ? [["#6b4636", caffeine], ["#ff7a45", sugar]] : [["#ff7a45", sugar], ["#6b4636", caffeine]];
-          return (
-            <li key={label}>
-              <svg viewBox="0 0 40 50" aria-hidden="true">
-                <clipPath id={`week-${label.replace(" ", "")}`}>
-                  <path d="M4 5H36L31.500 46H8.500Z" />
-                </clipPath>
-                <path d="M4 5H36L31.500 46H8.500Z" fill="#fff" />
-                {cup.ratio > 0 && (
-                  <g clipPath={`url(#week-${label.replace(" ", "")})`}>
-                    {[back, front].map(([color, y]) => (
-                      <rect key={color} x="0" y={y} width="40" height="50" fill={String(color)} />
-                    ))}
-                  </g>
-                )}
-                <path d="M4 5H36L31.500 46H8.500Z" fill="none" stroke={cup.over.length ? "#a83a12" : "#24130e"} strokeWidth="3" strokeLinejoin="round" />
-              </svg>
-              <span>{label}</span>
-              <span className="sr-only">
-                카페인 {cup.caffeineMg} mg, 당류 {cup.sugarG} g
-              </span>
-            </li>
-          );
-        })}
-      </ol>
+      {/* 기록이 없는 사람에게 빈 컵 일곱 개를 늘어놓지 않는다 */}
+      {filled.length > 0 && (
+        <ol>
+          {cups.map(({ label, cup }) => {
+            const [caffeine, sugar] = [Math.min(cup.ratios.caffeine, 1), Math.min(cup.ratios.sugar, 1)].map((r) => 44 - r * 32);
+            const [back, front] = caffeine < sugar ? [["#6b4636", caffeine], ["#ff7a45", sugar]] : [["#ff7a45", sugar], ["#6b4636", caffeine]];
+            return (
+              <li key={label}>
+                <svg viewBox="0 0 40 50" aria-hidden="true">
+                  <clipPath id={`week-${label.replace(" ", "")}`}>
+                    <path d="M4 5H36L31.500 46H8.500Z" />
+                  </clipPath>
+                  <path d="M4 5H36L31.500 46H8.500Z" fill="#fff" />
+                  {cup.ratio > 0 && (
+                    <g clipPath={`url(#week-${label.replace(" ", "")})`}>
+                      {[back, front].map(([color, y]) => (
+                        <rect key={color} x="0" y={y} width="40" height="50" fill={String(color)} />
+                      ))}
+                    </g>
+                  )}
+                  <path d="M4 5H36L31.500 46H8.500Z" fill="none" stroke={cup.over.length ? "#a83a12" : "#24130e"} strokeWidth="3" strokeLinejoin="round" />
+                </svg>
+                <span>{label}</span>
+                <span className="sr-only">
+                  카페인 {cup.caffeineMg} mg, 당류 {cup.sugarG} g
+                </span>
+              </li>
+            );
+          })}
+        </ol>
+      )}
     </section>
   );
 }

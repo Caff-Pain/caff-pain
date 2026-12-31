@@ -1,6 +1,6 @@
 // GenRank의 AI 추천 브랜드와 음료 자료
 import { aiName } from "../features/answers/aiNames";
-import type { Ai, AnswerCheck, Brand, Catalog, Drink } from "../features/catalog/types";
+import type { Ai, AnswerCheck, AnswerSet, Brand, Catalog, Drink } from "../features/catalog/types";
 import { request } from "./client";
 
 interface CatalogDto {
@@ -27,7 +27,19 @@ interface CatalogDto {
     questions: { text: string; url: string }[];
     ais: (Ai & { answers: number; caffeine: number; caffeine_amount: number; sugar: number; allergy: number })[];
     compare?: AnswerCheck["compare"];
+    sample?: AnswerSet | null;
   } | null;
+}
+
+// AI 이름을 바꾸고, AI를 늘 같은 순서로 놓는다
+const setOf = (set: AnswerSet, order: string[]): AnswerSet => ({
+  ...set,
+  answers: set.answers.map((a) => ({ ...a, name: aiName(a) })).sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id)),
+});
+
+// 카페를 물은 질문마다 AI가 낸 답변 원문
+export async function loadAnswerSets(order: string[]): Promise<AnswerSet[]> {
+  return (await request<AnswerSet[]>("GET", "/answers")).map((set) => setOf(set, order));
 }
 
 export async function loadCatalog(): Promise<Catalog> {
@@ -58,6 +70,7 @@ export async function loadCatalog(): Promise<Catalog> {
     })),
     answers: dto.answers && {
       ...dto.answers,
+      sample: dto.answers.sample && setOf(dto.answers.sample, order),
       ais: dto.answers.ais
         .map(({ caffeine_amount, ...ai }) => ({ ...ai, name: aiName(ai), caffeineAmount: caffeine_amount }))
         .sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id)),

@@ -1,4 +1,5 @@
-import type { AiAnswers, AnswerCheck } from "../catalog/types";
+import type { AiAnswers, AnswerCheck, AnswerSet, Catalog } from "../catalog/types";
+import { marksOf, readAnswer, saidAmounts } from "../redpen/read";
 
 type Key = "caffeine" | "caffeineAmount" | "sugar" | "allergy";
 
@@ -31,4 +32,13 @@ export function headline(check: AnswerCheck): string {
   return never.length
     ? `AI 답변 ${total}개에 ${never.join(", ")} 이야기는 한 번도 없었어요`
     : `AI 답변 ${total}개 중 당류를 말한 답변은 ${found(check, "sugar")}개예요`;
+}
+
+// 이 질문의 답변들에 나온 카페와 음료 자리의 수
+export const countMarks = (set: AnswerSet, catalog: Catalog) => set.answers.reduce((n, a) => n + marksOf(readAnswer(a.text, catalog)).length, 0);
+
+// 질문 페이지의 한 줄 결과
+export function questionTitle(set: AnswerSet, catalog: Catalog): string {
+  const told = set.answers.filter((a) => saidAmounts(a.text)).length;
+  return `AI ${set.answers.length}곳의 답변 중 카페인 양을 알려 준 답변은 ${told}개. 빠진 자리 ${countMarks(set, catalog)}곳에 카페 공식 수치를 적었어요.`;
 }

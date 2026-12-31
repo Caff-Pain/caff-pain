@@ -2,7 +2,15 @@ import logging
 import re
 import time
 from threading import Lock
-from app.answers.schemas import AiAnswers, AmountCount, AnswerCheck, Compare, Question
+from app.answers.schemas import (
+    AiAnswers,
+    AmountCount,
+    AnswerCheck,
+    AnswerSet,
+    AnswerText,
+    Compare,
+    Question,
+)
 from app.brands import genrank
 
 
@@ -32,9 +40,11 @@ AMOUNT = re.compile(
 )
 DAILY = re.compile("하루|일일|1일|권고|권장")      # 하루 권고량은 음료에 든 양이 아니다
 SENTENCE = re.compile(r"\n|(?<=[.!?])\s")
+DRINK = re.compile(r"아메리카노|라떼|콜드\s?브루|아이스티|원조커피")
 
 lock = Lock()
 saved: AnswerCheck | None = None
+sets: list[AnswerSet] = []
 next_fetch = 0.0
 
 
@@ -72,6 +82,26 @@ def count_amounts(results: list[dict]) -> AmountCount:
     )
 
 
+# 질문 하나의 답변 원문 옮기기
+def set_of(result: dict) -> AnswerSet:
+    names = {m["model_id"]: m["name"] for m in result["models"]}
+    return AnswerSet(
+        slug=result["question"]["slug"],
+        week=result["week_start"],
+        question=question_of(result),
+        answers=[
+            AnswerText(id=a["model_id"], name=names[a["model_id"]], text=a["response_text"])
+            for a in result["responses"]
+            if a["status"] == "ok" and a["response_text"] and a["model_id"] in names
+        ],
+    )
+
+
+# 답변에 음료 이름이 나온 횟수
+def count_drinks(answer_set: AnswerSet) -> int:
+    return sum(len(DRINK.findall(a.text)) for a in answer_set.answers)
+
+
 # AI마다 답변 수와 낱말이 나온 답변 수 세기
 def check(results: list[dict]) -> AnswerCheck:
     names = {m["model_id"]: m["name"] for r in results for m in r["models"]}
@@ -97,13 +127,15 @@ def check(results: list[dict]) -> AnswerCheck:
 
 # AI 답변 검사 결과 조회. 받지 못해도 음료 추천은 계속되도록 None을 돌려준다
 def get_answers() -> AnswerCheck | None:
-    global saved, next_fetch
+    global saved, sets, next_fetch
     with lock:
         now = time.monotonic()
         if now >= next_fetch:
             try:
                 cafes = load(CATEGORY, COFFEE)
                 saved = check(cafes)
+                sets = [set_of(r) for r in cafes]
+                saved.sample = max(sets, key=count_drinks)
                 saved.compare = Compare(
                     coffee=count_amounts(cafes + load(COFFEE_PRODUCTS)),
                     energy=count_amounts(load(ENERGY_DRINKS)),
@@ -113,3 +145,9 @@ def get_answers() -> AnswerCheck | None:
                 log.warning("AI 답변 조회 실패: %s %s", type(e).__name__, e)
                 next_fetch = now + RETRY_SECONDS
         return saved
+
+
+# 카페를 물은 질문마다 AI 6곳이 낸 답변
+def get_answer_sets() -> list[AnswerSet]:
+    get_answers()
+    return sets

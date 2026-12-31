@@ -32,7 +32,7 @@ function checkReadme() {
     without(front, ["/api/v2/categories/places-cafes/matrix", "/api/v2/categories/places-cafes/questions", "/api/v2/questions/results"]),
   );
   check("README 앞부분: 느린 응답, 빈 결과, API 오류", without(front, ["4초", "비었", "API 오류", "다시 시도", "/states"]));
-  check("README: 고르면 달라지는 결과", without(text, ["달라지는 추천", "suggest.ts", "versus.ts", "주문 화면 열기"]));
+  check("README: 고르면 달라지는 결과", without(text, ["달라지는 추천", "suggest.ts", "read.ts", "주문 화면 열기"]));
   check("README: 휴대폰과 디자인", without(text, ["390px", "명암비", "design.css"]));
 
   check("README: 화면을 잰 결과", without(text, ["measure.mjs", "docs/measured.md", "| 휴대폰 390×844 | 0px |", "| 작은 휴대폰 320×568 | 0px |"]));
@@ -83,10 +83,12 @@ function checkPages() {
   // 처음 온 사람이 설명을 읽거나 버튼을 누르지 않아도 결과와 할 일이 보여야 한다
   check("첫 화면: 한 줄 설명, 채워진 예시 컵, 추천, 할 일", without(page("index.html").replaceAll("<!-- -->", ""), ["다음 카페 음료를 골라 드려요", "예시: ", "다음 음료 추천", "안에서 골랐어요", "주문 화면 열기", "map.kakao.com"]));
 
-  check("첫 화면: AI와 내 컵 비교, 찾은 사실, 다시 올 이유, 자료 상태", without(page("index.html").replaceAll("<!-- -->", ""), ["AI 말대로 한 잔 더 마시면?", "내 컵대로", "넘쳐요", "자료에서 찾은 사실", "카페보다 카페인이", "라떼 한 잔의 카페인", "내일은 새 컵이 나와요", "4초 넘게 늦거나, 결과가 비었거나, API 오류"]));
+  check("첫 화면: AI와 내 컵 비교, 찾은 사실, 다시 올 이유, 자료 상태", without(page("index.html").replaceAll("<!-- -->", ""), ["AI 답변에 빠진 카페인을 적어 드려요", "AI 말대로 한 잔 더 마시면?", "내 컵대로", "넘쳐요", "자료에서 찾은 사실", "카페보다 카페인이", "라떼 한 잔의 카페인", "내일은 새 컵이 나와요", "4초 넘게 늦거나, 결과가 비었거나, API 오류"]));
 
   // 답변은 매주 바뀌어서, 이 사실이 없어졌다고 배포를 막지는 않고 알려 주기만 한다
   if (!page("index.html").includes("커피를 물은 답변")) console.log("참고  첫 화면: 커피와 에너지 음료 비교가 없어요. 서버의 /catalog에 compare가 있는지 보세요");
+
+  if (!pages.some((p) => p.u.startsWith("/answers/"))) console.log("참고  질문마다 여는 페이지가 없어요. 서버의 /answers가 답하는지 보세요");
 
   const data = pages.filter((p) => /^\/$|^$|^\/(brands|after|picks|answers)/.test(p.u));
   check("자료가 있는 페이지: GenRank.com 링크", data.filter((p) => !/href="https:\/\/www\.genrank\.com\/ko-kr\/[ceq]\//.test(p.html)).map((p) => p.u));

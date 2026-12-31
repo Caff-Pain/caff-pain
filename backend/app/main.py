@@ -1,5 +1,6 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from app.answers.router import router as answers_router
 from app.auth.router import router as auth_router
 from app.catalog.router import router as catalog_router
 from app.core.config import settings
@@ -25,6 +26,7 @@ app.add_middleware(
 # 라우터 등록
 app.include_router(auth_router)
 app.include_router(brands_router)
+app.include_router(answers_router)
 app.include_router(profile_router)
 app.include_router(catalog_router)
 

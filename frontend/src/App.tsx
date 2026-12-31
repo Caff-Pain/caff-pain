@@ -5,6 +5,7 @@ import { Header } from "./components/layout/Header";
 import { TabBar } from "./components/layout/TabBar";
 import { AfterPage } from "./features/after/AfterPage";
 import { AnswersPage } from "./features/answers/AnswersPage";
+import { QuestionPage } from "./features/answers/QuestionPage";
 import { AuthProvider } from "./features/auth/AuthContext";
 import { CallbackPage } from "./features/auth/CallbackPage";
 import { LoginPage } from "./features/auth/LoginPage";
@@ -14,7 +15,7 @@ import { CatalogProvider } from "./features/catalog/CatalogContext";
 import { CatalogStatus } from "./features/catalog/CatalogStatus";
 import { BrandPage, BrandsPage, PickPage } from "./features/catalog/CatalogPages";
 import { StatesPage } from "./features/catalog/StatesPage";
-import type { Catalog } from "./features/catalog/types";
+import type { AnswerSet, Catalog } from "./features/catalog/types";
 import { HomePage } from "./features/home/HomePage";
 import { LogPage } from "./features/log/LogPage";
 import { SettingsPage } from "./features/profile/SettingsPage";
@@ -23,7 +24,8 @@ import { AboutPage, CriteriaPage, FaqPage, NotFoundPage } from "./features/site/
 import { PrivacyPage, TermsPage } from "./features/site/LegalPages";
 
 // catalog는 미리 만든 HTML에 들어 있는 음료 자료. 없으면 화면을 연 뒤에 불러온다
-export function App({ catalog }: { catalog: Catalog | null }) {
+// answers는 질문 페이지의 HTML에 들어 있는 답변
+export function App({ catalog, answers = null }: { catalog: Catalog | null; answers?: AnswerSet | null }) {
   const { pathname, state } = useLocation();
   useEffect(() => {
     if (!(state as { keepScroll?: boolean } | null)?.keepScroll) window.scrollTo(0, 0);
@@ -50,6 +52,7 @@ export function App({ catalog }: { catalog: Catalog | null }) {
           <Route path="/after/:id" element={<AfterPage />} />
           <Route path="/log" element={<LogPage />} />
           <Route path="/answers" element={<AnswersPage />} />
+          <Route path="/answers/:slug" element={<QuestionPage initial={answers} />} />
           <Route path="/about" element={<AboutPage />} />
           <Route path="/criteria" element={<CriteriaPage />} />
           <Route path="/faq" element={<FaqPage />} />

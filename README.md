@@ -8,9 +8,13 @@
 
 **누가 쓰나요?** 카페 음료를 하루 두 잔 이상 마시는 사람이, 두 번째 잔을 주문하려고 줄을 서 있을 때 엽니다.
 
-![첫 화면: AI 말대로 고른 한 잔은 컵이 넘치고, 내 컵대로 고른 한 잔은 하루 목표 안에 들어옵니다](docs/images/desktop.png)
+![첫 화면: ChatGPT가 추천한 아이스라떼 옆에 카페인 247.75 mg, 넘쳐요라고 빨간 글씨로 적혀 있습니다](docs/images/desktop.png)
 
-**무엇이 새로운가요?** 평소 쓰는 AI를 고르면, 그 AI가 가장 많이 말한 카페의 라떼를 **내 컵에 부어 봅니다.** 옆에는 내 컵에 남은 만큼 고른 음료를 나란히 붓습니다. AI 추천이 지금 나에게도 맞는지 컵이 넘치는지로 보입니다.
+**무엇이 새로운가요?** AI가 추천한 카페 글에 **AI가 빠뜨린 카페인을 빨간 글씨로 적어 줍니다.** GenRank.com이 모은 진짜 답변이 첫 화면에 있고, 내가 받은 답변을 붙여 넣어도 됩니다.
+
+> ChatGPT: 나는 일단 가까운 컴포즈에서 아이스라떼 **[카페인 247.75 mg, 넘쳐요]** 한 잔 마셔보는 걸 추천!
+
+그 음료를 바로 **내 컵에 부어서** 하루 목표를 넘는지 보여 주고, 옆에는 남은 만큼 고른 음료를 붓습니다.
 
 ## 1. 실행 방법
 
@@ -49,13 +53,13 @@ http://localhost:5173 을 엽니다.
 | :--- | :--- |
 | `GET https://www.genrank.com/api/v2/categories/places-cafes/matrix?language=ko&limit=50` | 카페가 나온 AI 답변 수, 다음 음료의 추천 순서, 측정 주 |
 | `GET https://www.genrank.com/api/v2/categories/places-cafes/questions?language=ko` | 커피를 물은 질문 고르기. 커피(`products-food-coffee`), 에너지 음료(`products-food-energy-drinks`)도 받음 |
-| `GET https://www.genrank.com/api/v2/questions/results?slugs=...&language=ko` | AI 6곳의 답변 원문에서 낱말 세기 |
+| `GET https://www.genrank.com/api/v2/questions/results?slugs=...&language=ko` | AI 6곳의 답변 원문에서 낱말을 세고, 빠진 카페인을 적기 |
 
 언급 수는 한 시간, 답변은 하루 동안 저장해 쓰고 다시 받습니다. 매일 오전 6시 17분에는 화면도 다시 만들어 새 측정 주를 반영합니다. 키는 백엔드 환경 변수에만 있습니다. 숫자 옆의 링크를 누르면 GenRank.com의 해당 페이지가 열립니다.
 
 ## 3. 느린 응답, 빈 결과, API 오류
 
-첫 화면의 `자료 상태`([`DataState.tsx`](frontend/src/features/home/DataState.tsx))가 지금 상태를 늘 글로 알리고, 문제가 생기면 화면 맨 위에도 안내가 뜹니다([`DataStates.tsx`](frontend/src/features/catalog/DataStates.tsx)). 모든 안내는 [/states](https://caff-pain.vercel.app/states)에 있습니다.
+첫 화면의 `자료 상태`([`DataState.tsx`](frontend/src/features/home/DataState.tsx))가 지금 상태를 늘 글로 알리고, 문제가 생기면 화면 맨 위에도 안내가 뜹니다([`DataStates.tsx`](frontend/src/features/catalog/DataStates.tsx)). 결과가 비었는지는 [`CatalogContext.tsx`](frontend/src/features/catalog/CatalogContext.tsx)의 `empty`가 확인합니다. 모든 안내는 [/states](https://caff-pain.vercel.app/states)에 있습니다.
 
 | 상황 | 화면에 나오는 글 | 할 수 있는 일 |
 | :--- | :--- | :--- |
@@ -78,20 +82,20 @@ http://localhost:5173 을 엽니다.
 | 스타벅스 아이스 카페 라떼 | 카페인 125 mg, 당류 41 g | 라떼 한 잔을 더 마실 수 있음 |
 | 컴포즈커피 아이스티 | 카페인 184.4 mg, 당류 5.1 g | 달지 않은 아메리카노가 들어옴 |
 
-- **AI를 바꾸면** 부어 보는 라떼가 바뀝니다. ChatGPT는 컴포즈커피, Claude는 투썸플레이스입니다([`versus.ts`](frontend/src/features/home/versus.ts)).
-- **고른 다음에는** `주문 화면 열기`로 직원에게 보여 줄 화면을 띄우거나, `가까운 매장 찾기`로 카카오맵을 엽니다.
+- **AI를 바꾸거나 답변을 붙여 넣으면** 빨간 글씨와 부어 보는 음료가 바뀝니다. ChatGPT 답변은 컴포즈커피 아이스 카페라떼(247.75 mg), 네이버 AI탭 답변은 메가MGC커피 아메리카노(236 mg)입니다. 글에서 음료를 찾는 코드는 [`read.ts`](frontend/src/features/redpen/read.ts)이고, 붙여 넣은 글은 서버로 보내지 않습니다.
+- **고른 다음에는** `주문 화면 열기`로 직원에게 보여 줄 화면을 띄우거나, `가까운 매장 찾기`로 카카오맵을 엽니다. 남은 카페인을 넣은 질문을 복사해 AI에게 다시 물을 수도 있습니다.
 - **내일 다시 열면** 새 컵이 나오고 지난 7일의 컵이 첫 화면에 남습니다. 매주 새 측정이 나오면 추천 순서와 달라진 카페가 바뀝니다.
 
 ## 5. 화면과 디자인
 
 손으로 그린 구상도를 휴대폰과 컴퓨터로 나눠 옮겼습니다.
 
-![휴대폰: 처음 왔을 때, AI와 내 컵 비교, 찾은 사실, 부어 보고 추가, 기록](docs/images/mobile.png)
+![휴대폰: 처음 왔을 때, 빨간펜으로 고친 AI 답변, 찾은 사실, 부어 보고 추가, 기록](docs/images/mobile.png)
 
 | | 휴대폰 | 컴퓨터 |
 | :--- | :--- | :--- |
 | 처음 온 사람 | 예시로 채운 컵과 추천. 아까 마신 음료를 한 번 누르면 내 컵으로 바뀜 | 같음 |
-| 첫 화면 | 컵이 한 화면, 아래로 내리면 AI와 내 컵 비교, 다음 음료 | 왼쪽은 컵, 오른쪽은 AI와 내 컵 비교, Hot과 Ice 두 줄 |
+| 첫 화면 | 컵이 한 화면, 아래로 내리면 빨간펜으로 고친 AI 답변, 내 컵 비교, 다음 음료 | 왼쪽은 컵, 오른쪽은 고친 AI 답변, 내 컵 비교, Hot과 Ice 두 줄 |
 | 메뉴 다섯 개 | 엄지가 닿는 아래쪽 | 위쪽 |
 | 음료를 누르면 | 창 아래의 `추가`, `반영 완료`를 눌러 닫기 | `예`, `아니오`, 반영하고 1초 뒤 닫힘 |
 | 기록 | 마신 음료 목록 | 그날의 컵과 목록을 나란히 |
@@ -101,7 +105,7 @@ http://localhost:5173 을 엽니다.
 - **색**: 커피 `#24130e`, 꿀 `#ffc83d`, 반창고 `#ff7a45`. 온도를 나누는 Hot `#ffcdbb`, Ice `#c9e8f2`만 더했습니다. 글자의 명암비는 4.5:1 이상입니다.
 - **움직임**: 휴대폰을 기울이면 수면이 수평을 지킵니다. 움직임을 줄인 기기에서는 멈춥니다.
 
-**잰 결과**: 아래 표는 [`measure.mjs`](frontend/scripts/measure.mjs)가 페이지 6개를 크롬으로 열어 직접 잰 값입니다. `npm run build` 뒤에 `npm run measure`로 다시 잴 수 있고, 기준에 못 미치면 실패합니다. [재는 방법](docs/measured.md)
+**잰 결과**: 아래 표는 [`measure.mjs`](frontend/scripts/measure.mjs)가 페이지 7개를 크롬으로 열어 직접 잰 값입니다. `npm run build` 뒤에 `npm run measure`로 다시 잴 수 있고, 기준에 못 미치면 실패합니다. [재는 방법](docs/measured.md)
 
 <!-- measured -->
 | 화면 | 가로 넘침 | 가장 낮은 버튼 | 가장 낮은 글자 대비 | 가장 작은 글자 | 첫 화면에서 컵의 높이 |
@@ -109,7 +113,7 @@ http://localhost:5173 을 엽니다.
 | 작은 휴대폰 320×568 | 0px | 44px | 5.31:1 | 12px | 화면의 34% |
 | 휴대폰 390×844 | 0px | 44px | 5.31:1 | 12px | 화면의 41% |
 | 큰 휴대폰 430×932 | 0px | 44px | 5.31:1 | 12px | 화면의 47% |
-| 태블릿 768×1024 | 0px | 44px | 5.31:1 | 12px | 화면의 48% |
+| 태블릿 768×1024 | 0px | 44px | 5.31:1 | 12px | 화면의 53% |
 | 컴퓨터 1280×800 | 0px | 44px | 5.31:1 | 12px | 화면의 46% |
 | **기준** | 0px | 44px 이상 | 4.5:1 이상 | 12px 이상 | |
 <!-- /measured -->
@@ -119,6 +123,7 @@ http://localhost:5173 을 엽니다.
 ## 6. 데이터에서 찾은 사실
 
 - **AI는 에너지 음료의 카페인은 종종 알려 주지만, 커피의 카페인은 거의 말하지 않습니다.** 카페인을 직접 묻지 않은 답변 126개를 읽었더니 카페인 양을 mg으로 알려 준 답변이 에너지 음료는 42개 중 13개, 커피는 84개 중 1개였습니다. 아이스 아메리카노 한 잔에는 150~236 mg이 들어 있습니다. [첫 화면에서 보기](https://caff-pain.vercel.app)
+- **AI가 "강한 카페인이 필요하다면" 고려하라고 한 카페의 아이스 아메리카노는 5곳 중 4번째였습니다.** Claude가 저가 커피를 물은 답변에서 그렇게 말한 곳은 빽다방입니다. 빽다방의 아이스 아메리카노는 166 mg이고, 같은 답변에 나온 메가MGC커피는 236 mg입니다. 다만 빽다방의 아이스 원조커피는 346 mg으로 57개 중 가장 많아서, 음료 이름까지 말해야 맞는 추천이 됩니다. [답변에서 보기](https://caff-pain.vercel.app/answers/cafes-transactional-general)
 - **AI가 가장 많이 말한 카페의 라떼는, 가장 적게 말한 카페보다 카페인이 3.3배입니다.** 5개 카페 가운데 AI 답변 57개에 나온 컴포즈커피는 247.75 mg, 29개에 나온 스타벅스는 75 mg입니다. 100 mL로 맞춰도 2배입니다. [첫 화면의 표에서 보기](https://caff-pain.vercel.app)
 - **AI가 가장 많이 말한 카페에서 라떼를 마시면, 두 번째 잔은 가장 적게 남습니다.** 최근 4주 AI 답변 57개에 나온 컴포즈커피의 카페라떼 한 잔 뒤에는 음료 57개 중 4개, 답변 29개에 나온 스타벅스의 카페 라떼 뒤에는 20개가 남습니다. [메뉴판에서 보기](https://caff-pain.vercel.app/after)
 - **카페를 물은 AI 답변 24개에 당류, 알레르기 이야기는 한 번도 없었습니다.** [답변에서 보기](https://caff-pain.vercel.app/answers)

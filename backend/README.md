@@ -38,6 +38,7 @@ http://localhost:8000/docs 에서 API를 확인합니다.
 | 경로 | 내용 |
 | --- | --- |
 | `GET /catalog` | AI 추천 카페, 음료 자료, AI 답변 검사 결과 |
+| `GET /answers` | 카페를 물은 질문과 AI 6곳의 답변 원문 |
 | `GET /brands` | GenRank의 AI 추천 카페 목록 |
 | `GET /auth/kakao/login`, `GET /auth/kakao/callback`, `POST /auth/exchange` | 카카오 로그인 |
 | `GET /me/profile`, `PUT /me/profile` | 프로필 조회와 저장 |

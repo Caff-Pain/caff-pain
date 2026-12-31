@@ -52,7 +52,8 @@ src/
 ├─ components/   여러 화면이 함께 쓰는 틀과 부품
 ├─ features/
 │  ├─ after/     한 잔이 지운 메뉴
-│  ├─ answers/   AI가 안 한 말
+│  ├─ answers/   AI가 안 한 말, 질문별 답변
+│  ├─ redpen/    AI 답변에 빠진 카페인 적기
 │  ├─ auth/      로그인, 회원가입, 체험
 │  ├─ catalog/   카페별, 조건별 음료, GenRank 출처, 자료가 없거나 늦을 때의 안내
 │  ├─ cup/       오늘의 컵. 차오르고 넘치는 음료와 기울기 센서
