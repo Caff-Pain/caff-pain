@@ -18,7 +18,9 @@ const SCREENS = [
   [768, 1024, "태블릿"],
   [1280, 800, "컴퓨터"],
 ];
-const PAGES = [["/", "첫 화면"], ["/log", "기록"], ["/answers", "AI 분석"], ["/brands", "카페별 음료"], ["/after", "지운 메뉴"], ["/states", "자료 안내"]];
+// 질문 페이지는 매주 달라질 수 있어 사이트맵에서 하나를 고른다
+const question = /<loc>https?:\/\/[^/]+(\/answers\/[^<]+)</.exec(readFileSync(join(FRONT, "dist/sitemap.xml"), "utf8"))?.[1];
+const PAGES = [["/", "첫 화면"], ["/log", "기록"], ["/answers", "AI 분석"], ["/brands", "카페별 음료"], ["/after", "지운 메뉴"], ["/states", "자료 안내"], ...(question ? [[question, "질문별 답변"]] : [])];
 const MIN_BUTTON = 44;
 const MIN_CONTRAST = 4.5;
 const MIN_TEXT = 12;

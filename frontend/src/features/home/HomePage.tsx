@@ -127,7 +127,7 @@ function Home({ catalog }: { catalog: Catalog }) {
         </section>
 
         <section ref={next} className="home-next" aria-labelledby="next-title">
-          <AiVersus catalog={catalog} had={had} goal={goal} temp={temp} best={first} onOrder={setOrdering} />
+          <AiVersus catalog={catalog} had={had} goal={goal} temp={temp} left={left} best={first} onOrder={setOrdering} />
           <h2 id="next-title">{had.length ? "다음 음료 추천" : "아까 마신 음료부터 눌러 주세요"}</h2>
           {/* 고른 음료가 바뀌면 used가 바뀌고, suggest()가 남은 양 안에 드는 음료를 다시 고른다 */}
           {had.length > 0 && (

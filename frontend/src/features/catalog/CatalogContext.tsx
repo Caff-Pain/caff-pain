@@ -55,10 +55,12 @@ export function useCatalog(): CatalogState {
 // 자료가 오면 화면을 그리고, 그 전에는 상태를 알려 준다
 export function WithCatalog({ children }: { children: (catalog: Catalog) => ReactNode }) {
   const { catalog, error, slow, retry } = useCatalog();
-  if (catalog?.brands.length && catalog.drinks.length) return children(catalog);
+  // 요청은 됐지만 GenRank.com 결과가 빈 때
+  const empty = catalog !== null && (catalog.brands.length === 0 || catalog.drinks.length === 0);
+  if (catalog && !empty) return children(catalog);
   return (
     <div className="mx-auto max-w-5xl px-5 py-10 sm:px-8">
-      {catalog ? <NoData onRetry={retry} /> : error ? <LoadError message={error} onRetry={retry} /> : <Loading slow={slow} />}
+      {empty ? <NoData onRetry={retry} /> : error ? <LoadError message={error} onRetry={retry} /> : <Loading slow={slow} />}
     </div>
   );
 }

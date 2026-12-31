@@ -1,7 +1,7 @@
 // vite build가 끝난 뒤 페이지마다 내용이 든 HTML, sitemap.xml, robots.txt를 만든다
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
-import { APP_PAGES, loadCatalog, publicPages, render } from "../dist-ssr/entry-server.js";
+import { APP_PAGES, loadAnswerSets, loadCatalog, publicPages, render } from "../dist-ssr/entry-server.js";
 
 const DIST = "dist";
 const TRIES = 6;
@@ -70,20 +70,32 @@ async function write(file, html) {
 }
 const fileOf = (path) => (path === "/" ? "index.html" : `${path.slice(1)}.html`);
 
-const catalog = await getCatalog();
+let catalog = await getCatalog();
+// 화면과 서버를 함께 배포하면 화면이 먼저 만들어질 수 있다. 새 서버가 답변을 줄 때까지 5분 기다리고, 그래도 없으면 답변 없이 만든다
+for (let i = 0; process.env.VERCEL && !catalog.answers?.sample && i < 20; i++) {
+  console.log("AI 답변이 올 때까지 기다려요.");
+  await new Promise((resolve) => setTimeout(resolve, 15_000));
+  catalog = await getCatalog();
+}
 // 빈 자료로 화면을 만들지 않는다. 여기서 멈추면 지금 배포된 화면이 그대로 남는다
 if (!catalog.brands.length || !catalog.drinks.length) throw new Error("카페나 음료 자료가 비어 있어요");
-const data = JSON.stringify(catalog).replaceAll("<", "\\u003c");
-const full = (path, headHtml) =>
+const json = (value) => JSON.stringify(value).replaceAll("<", "\\u003c");
+const data = json(catalog);
+// 질문마다 여는 페이지. 답변을 받지 못하면 다른 페이지만 만든다
+const sets = await loadAnswerSets(catalog.ais.map((ai) => ai.id)).catch((e) => {
+  console.log(`질문 페이지는 건너뛰어요. (${e.message})`);
+  return [];
+});
+const full = (path, headHtml, answers) =>
   template
     .replace(SEO, () => headHtml)
     .replace(
       ROOT,
-      () => `<div id="root" data-path="${path}">${render(path, catalog)}</div>\n    <script type="application/json" id="catalog">${data}</script>`,
+      () => `<div id="root" data-path="${path}">${render(path, catalog, answers)}</div>\n    <script type="application/json" id="catalog">${data}</script>${answers ? `<script type="application/json" id="answers">${json(answers)}</script>` : ""}`,
     );
 
-const pages = publicPages(catalog);
-for (const page of pages) await write(fileOf(page.path), full(page.path, head(page)));
+const pages = publicPages(catalog, sets);
+for (const page of pages) await write(fileOf(page.path), full(page.path, head(page), page.answers));
 for (const page of APP_PAGES) {
   await write(fileOf(page.path), template.replace(SEO, () => `<title>${escape(page.title)}</title>`));
 }

@@ -52,12 +52,22 @@ export interface AmountCount {
   amounts: number;
 }
 
+// 질문 하나에 AI마다 낸 답변 원문
+export interface AnswerSet {
+  slug: string;
+  week: string;
+  question: { text: string; url: string };
+  answers: (Ai & { text: string })[];
+}
+
 export interface AnswerCheck {
   week: string;
   questions: { text: string; url: string }[];
   ais: AiAnswers[];
   // 커피와 에너지 음료를 물은 답변의 비교. 받지 못했으면 없다
   compare?: { coffee: AmountCount; energy: AmountCount } | null;
+  // 첫 화면에서 카페인을 적어 보여 줄 답변
+  sample?: AnswerSet | null;
 }
 
 export interface Catalog {

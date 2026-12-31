@@ -8,8 +8,8 @@ export function DataState() {
   const { catalog, error, slow, fresh, retry } = useCatalog();
   const week = catalog && weeks(catalog);
 
-  let title = "자료를 확인하고 있어요";
-  let text = `지금은 저장해 둔 ${week} 주 측정 자료예요. 새 자료를 받으면 바로 바꿔요.`;
+  let title = "저장해 둔 자료로 추천하고 있어요";
+  let text = `GenRank.com ${week} 주 측정이에요. 더 새로운 자료가 있으면 바로 바꿔요.`;
   if (error) {
     // API 오류나 20초 시간 초과
     title = "새 자료를 받지 못했어요";

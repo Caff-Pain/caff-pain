@@ -2,17 +2,19 @@ import { StrictMode } from "react";
 import { createRoot, hydrateRoot } from "react-dom/client";
 import { BrowserRouter } from "react-router";
 import { App } from "./App";
-import type { Catalog } from "./features/catalog/types";
+import type { AnswerSet, Catalog } from "./features/catalog/types";
 import "./index.css";
 import "./design.css";
 
 const root = document.getElementById("root")!;
 // 미리 만든 HTML에 함께 넣어 둔 음료 자료
 const saved = document.getElementById("catalog")?.textContent;
+// 질문 페이지에만 있는 답변 원문
+const answers = document.getElementById("answers")?.textContent;
 const app = (
   <StrictMode>
     <BrowserRouter>
-      <App catalog={saved ? (JSON.parse(saved) as Catalog) : null} />
+      <App catalog={saved ? (JSON.parse(saved) as Catalog) : null} answers={answers ? (JSON.parse(answers) as AnswerSet) : null} />
     </BrowserRouter>
   </StrictMode>
 );
