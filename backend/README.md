@@ -49,7 +49,7 @@ http://localhost:8000/docs 에서 API를 확인합니다.
 | 경로 | 쓰는 곳 | 다시 받는 때 |
 | --- | --- | --- |
 | `GET https://www.genrank.com/api/v2/categories/places-cafes/matrix?language=ko&limit=50` | `app/brands`: 카페마다 `mentions`가 1 이상인 AI 수 | 한 시간 |
-| `GET https://www.genrank.com/api/v2/categories/places-cafes/questions?language=ko` | `app/answers`: 커피를 물은 질문 고르기 | 하루 |
-| `GET https://www.genrank.com/api/v2/questions/results?slugs=...&language=ko` | `app/answers`: AI 답변 원문에서 낱말 세기 | 하루 |
+| `GET https://www.genrank.com/api/v2/categories/places-cafes/questions?language=ko` | `app/answers`: 커피를 물은 질문 고르기. `products-food-coffee`, `products-food-energy-drinks`도 같은 경로로 받음 | 하루 |
+| `GET https://www.genrank.com/api/v2/questions/results?slugs=...&language=ko` | `app/answers`: AI 답변 원문에서 낱말과 카페인 양 세기 | 하루 |
 
 실패하면 마지막으로 받은 결과를 쓰고, 언급 수는 1분 뒤, 답변은 한 시간 뒤 다시 시도합니다.
