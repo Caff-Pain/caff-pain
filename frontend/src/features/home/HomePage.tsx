@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router";
 import { Button, ButtonLink } from "../../components/ui/Button";
 import { Modal } from "../../components/ui/Modal";
@@ -18,6 +18,7 @@ import { LowSugar } from "./LowSugar";
 import { OrderCard } from "./OrderCard";
 import { PourDialog } from "./PourDialog";
 import { AiVersus } from "./AiVersus";
+import { NextOne } from "./NextOne";
 import { DataState } from "./DataState";
 import { Discovery } from "./Discovery";
 import { Starter } from "./Starter";
@@ -66,7 +67,6 @@ function Home({ catalog }: { catalog: Catalog }) {
   const [ordering, setOrdering] = useState<Suggestion | null>(null);
   const [finding, setFinding] = useState(false);
   const [words, setWords] = useState("");
-  const next = useRef<HTMLElement>(null);
 
   const goal = goalOf(profile);
   const avoid = profile?.health.allergies ?? [];
@@ -77,6 +77,13 @@ function Home({ catalog }: { catalog: Catalog }) {
   const health = profile?.health ?? null;
   // 지난 7일 기록이 없으면, 빈 컵 대신 가장 기본인 음료를 한 잔 마신 예시로 시작한다
   const starters = starterDrinks(catalog);
+  // 다시 온 날에는 지난 7일에 자주 마신 음료를 먼저 놓는다
+  const usual = [...times].sort((a, b) => b[1] - a[1]).flatMap(([id]) => {
+    const drink = find([id])[0];
+    const brand = drink && catalog.brands.find((b) => b.id === drink.brandId);
+    return brand ? [{ drink, brand }] : [];
+  });
+  const choices = [...usual, ...starters.filter((s) => !times.has(s.drink.id))].slice(0, 3);
   const example = !shared && !times.size ? (starters[0]?.drink ?? null) : null;
   const had = shared ? find(shared) : example ? [example] : mine;
   const used = fill(had, goal);
@@ -95,11 +102,6 @@ function Home({ catalog }: { catalog: Catalog }) {
   }, [ready]);
   const changes = useChanges(catalog);
 
-  const toNext = () => {
-    const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    next.current?.scrollIntoView({ block: "start", behavior: calm ? "auto" : "smooth" });
-  };
-
   return (
     <>
       {!!changes?.length && (
@@ -108,31 +110,25 @@ function Home({ catalog }: { catalog: Catalog }) {
         </div>
       )}
       <div className="home" data-example={!!example || undefined}>
-        <section className="home-cup" aria-label={shared ? "공유받은 컵" : example ? "예시 컵" : "오늘의 컵"}>
+        <section className="home-cup" aria-label={shared ? "공유받은 컵" : example ? "한 잔을 마셨다고 해 본 컵" : "오늘의 컵"}>
           {!example && <h1 className={shared ? "" : "sr-only"}>{shared ? "이렇게 마신 날의 컵이에요" : "오늘의 카페인과 당류, 다음 카페 음료"}</h1>}
           <TodayCup fill={used} last={had.at(-1) ?? null} goal={goal} />
-          {example && <Starter example={example} choices={starters} onDrink={(d) => log.add(d.id)} onFind={() => setFinding(true)} />}
-          {shared ? (
+          {(example || (!shared && !mine.length)) && <Starter example={example} choices={choices} onDrink={(d) => log.add(d.id)} onFind={() => setFinding(true)} />}
+          {shared && (
             <div className="home-down">
               <ButtonLink to="/">내 컵 채우기</ButtonLink>
             </div>
-          ) : (
-            <button type="button" onClick={toNext} className="home-down press phone-only">
-              <span>{had.length ? (first ? `다음 한 잔: ${first.drink.name}` : "다음 음료 추천") : "아까 마신 음료 고르기"}</span>
-              <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <path d="M5 9l7 7 7-7" />
-              </svg>
-            </button>
           )}
         </section>
 
-        <section ref={next} className="home-next" aria-labelledby="next-title">
-          <AiVersus catalog={catalog} had={had} goal={goal} temp={temp} left={left} best={first} onOrder={setOrdering} />
-          <h2 id="next-title">{had.length ? "다음 음료 추천" : "아까 마신 음료부터 눌러 주세요"}</h2>
+        <section className="home-next" aria-label="다음 음료">
+          <NextOne best={first} label={had.length ? "다음 한 잔" : "오늘의 첫 잔"} onOrder={setOrdering} />
+          <AiVersus catalog={catalog} had={had} goal={goal} temp={temp} best={first} />
+          <h2>다음 음료 추천</h2>
           {/* 고른 음료가 바뀌면 used가 바뀌고, suggest()가 남은 양 안에 드는 음료를 다시 고른다 */}
           {had.length > 0 && (
             <p className="home-left" aria-live="polite">
-              {had.map((d) => d.name).join(", ")} 뒤에 남은 <strong>카페인 {left.caffeineMg} mg, 당류 {left.sugarG} g</strong> 안에서 골랐어요
+              남은 <strong>카페인 {left.caffeineMg} mg, 당류 {left.sugarG} g</strong> 안에서 골랐어요
             </p>
           )}
           <div className="temps phone-only" role="group" aria-label="온도">

@@ -8,7 +8,7 @@ import { Glass } from "./Glass";
 import { useTilt } from "./useTilt";
 
 // 컵 하나와 그 아래의 양. 휴대폰을 기울이면 컵 속이 출렁인다
-export function TodayCup({ fill, next, last, goal, canAsk = true, className = "" }: {
+export function TodayCup({ fill, next, last, goal, canAsk = true, amounts = true, className = "" }: {
   fill: Fill;
   next?: Fill | null;
   // 마지막에 마신 음료
@@ -16,6 +16,8 @@ export function TodayCup({ fill, next, last, goal, canAsk = true, className = ""
   goal: Goal;
   // 아이폰에서 기울기를 켜는 버튼을 보여 줄지
   canAsk?: boolean;
+  // 컵 아래에 양을 숫자로 적을지
+  amounts?: boolean;
   className?: string;
 }) {
   const wake = useRef(() => {});
@@ -31,7 +33,7 @@ export function TodayCup({ fill, next, last, goal, canAsk = true, className = ""
           </Button>
         )}
       </div>
-      <Amounts fill={fill} next={next} goal={goal} />
+      {amounts && <Amounts fill={fill} next={next} goal={goal} />}
       {denied && (
         <p role="status" className="mt-2 text-center text-sm">
           기울기를 읽지 못했어요. 컵은 그대로 쓸 수 있어요.

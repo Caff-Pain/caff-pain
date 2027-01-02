@@ -26,7 +26,7 @@ export function publicPages(catalog: Catalog, sets: AnswerSet[] = []): PageMeta[
       path: "/",
       title: `${SITE.service} | 다음 카페 음료 고르기`,
       description:
-        "카페에서 두 번째 잔을 고를 때 여는 Caff-Pain. 아까 마신 음료의 당류와 카페인을 빼고 AI가 추천한 카페에서 나에게 맞는 음료를 골라요.",
+        "AI가 추천한 카페 음료의 카페인은 얼마일까요? 아까 마신 음료를 누르면 오늘 남은 카페인과 당류 안에서 다음 한 잔을 골라 드려요.",
       image: og("cup"),
     },
     {
@@ -61,6 +61,12 @@ export function publicPages(catalog: Catalog, sets: AnswerSet[] = []): PageMeta[
       image: og("answers"),
       answers: set,
     })),
+    {
+      path: "/pen",
+      title: withSite("AI 답변에 빠진 카페인 적기"),
+      description: "ChatGPT나 네이버에서 받은 카페 추천 답변을 붙여 넣으면, 음료마다 카페인 양과 내 컵이 넘치는지를 빨간 글씨로 적어 드려요.",
+      image: og("answers"),
+    },
     {
       path: "/log",
       title: withSite("오늘 마신 음료 기록"),

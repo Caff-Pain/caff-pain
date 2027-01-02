@@ -8,7 +8,9 @@ import { GenRankSource } from "../catalog/GenRankLink";
 import { AnswerDots, AnswerNote } from "./AnswerDots";
 import { ByAi } from "./ByAi";
 import { AmountGap } from "./AmountGap";
-import { gapOf, headline } from "./words";
+import { LatteTable } from "./LatteTable";
+import { TwoCups } from "./TwoCups";
+import { headline } from "./words";
 
 // AI 답변 원문에서 빠진 말을 찾는다
 export function AnswersPage() {
@@ -25,13 +27,15 @@ export function AnswersPage() {
               <Slides
                 label="AI가 안 한 말"
                 slides={[
-                  ...(check && gapOf(check) ? [{ id: "gap", title: "찾은 사실", content: <AmountGap catalog={catalog} /> }] : []),
                   {
                     id: "words",
-                    title: "이번 주 답변",
+                    title: "빠진 말",
                     content: check?.ais.length ? (
                       <>
-                        <AnswerDots check={check} />
+                        <AmountGap catalog={catalog} />
+                        <div className="mt-10">
+                          <AnswerDots check={check} />
+                        </div>
                         <div className="mt-5">
                           <AnswerNote check={check} />
                         </div>
@@ -42,9 +46,20 @@ export function AnswersPage() {
                       </EmptyState>
                     ),
                   },
+                  ...(check?.sample ? [{ id: "two", title: "두 잔이면", content: <TwoCups catalog={catalog} /> }] : []),
+                  {
+                    id: "latte",
+                    title: "카페 비교",
+                    content: (
+                      <>
+                        <LatteTable catalog={catalog} />
+                        <GenRankSource catalog={catalog} />
+                      </>
+                    ),
+                  },
                   {
                     id: "mine",
-                    title: "내가 쓰는 AI",
+                    title: "내 AI",
                     content: (
                       <>
                         <ByAi catalog={catalog} />
@@ -59,8 +74,8 @@ export function AnswersPage() {
               />
             </div>
             <div className="flex flex-wrap items-center gap-x-6 gap-y-3 bg-honey px-6 py-6 sm:px-8">
-              <p className="text-xl font-bold">AI가 안 한 말은 여기서 채워요</p>
-              <ButtonLink to="/">아까 마신 음료 고르기</ButtonLink>
+              <p className="text-xl font-bold">내가 받은 AI 답변에도 적어 보세요</p>
+              <ButtonLink to="/pen">내 답변에 카페인 적기</ButtonLink>
             </div>
           </Page>
         );
