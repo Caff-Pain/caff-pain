@@ -16,7 +16,7 @@ export function WeekCups({ days, find, goal }: { days: DayLog[]; find: (ids: str
       <div>
         <h2 id="week-title">{filled.length ? `7일 중 ${filled.length}일 채웠고, ${over ? `${over}일 넘쳤어요` : "한 번도 안 넘쳤어요"}` : "내일은 새 컵이 나와요"}</h2>
         <p>
-          자정마다 새 컵으로 바뀌고 지난 7일이 여기 남아요. GenRank.com은 매주 다시 측정하니, 새 측정이 나오면 추천 순서가 바뀌고 무엇이 달라졌는지 맨 위에서 알려 드려요.
+          자주 마신 음료가 맨 앞에 놓여서 한 번만 누르면 돼요. 매주 새 AI 답변이 나오면 추천도 바뀌어요.
         </p>
         <Link to="/log">기록 보기</Link>
       </div>

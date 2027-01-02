@@ -11,6 +11,7 @@ import { CallbackPage } from "./features/auth/CallbackPage";
 import { LoginPage } from "./features/auth/LoginPage";
 import { RequireAuth } from "./features/auth/RequireAuth";
 import { SignupPage } from "./features/auth/SignupPage";
+import { PenPage } from "./features/redpen/PenPage";
 import { CatalogProvider } from "./features/catalog/CatalogContext";
 import { CatalogStatus } from "./features/catalog/CatalogStatus";
 import { BrandPage, BrandsPage, PickPage } from "./features/catalog/CatalogPages";
@@ -53,6 +54,7 @@ export function App({ catalog, answers = null }: { catalog: Catalog | null; answ
           <Route path="/log" element={<LogPage />} />
           <Route path="/answers" element={<AnswersPage />} />
           <Route path="/answers/:slug" element={<QuestionPage initial={answers} />} />
+          <Route path="/pen" element={<PenPage />} />
           <Route path="/about" element={<AboutPage />} />
           <Route path="/criteria" element={<CriteriaPage />} />
           <Route path="/faq" element={<FaqPage />} />

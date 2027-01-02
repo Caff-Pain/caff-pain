@@ -28,7 +28,7 @@ function Note({ mark, catalog, had, goal }: { mark: Mark; catalog: Catalog; had:
   const order = rank === 1 ? "가장 많음" : rank === total ? "가장 적음" : `${rank}번째로 많음`;
   return (
     <>
-      <mark>{said}</mark>
+      <mark>{said}</mark>{" "}
       <ins data-over={(kind === "drink" && over) || undefined}>
         {kind === "drink" ? `카페인 ${drink.caffeineMg} mg, ${over ? "넘쳐요" : "안 넘쳐요"}` : `아이스 아메리카노 ${drink.caffeineMg} mg, ${total}곳 중 ${order}`}
       </ins>

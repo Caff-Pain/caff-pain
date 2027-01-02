@@ -20,7 +20,7 @@ const SCREENS = [
 ];
 // 질문 페이지는 매주 달라질 수 있어 사이트맵에서 하나를 고른다
 const question = /<loc>https?:\/\/[^/]+(\/answers\/[^<]+)</.exec(readFileSync(join(FRONT, "dist/sitemap.xml"), "utf8"))?.[1];
-const PAGES = [["/", "첫 화면"], ["/log", "기록"], ["/answers", "AI 분석"], ["/brands", "카페별 음료"], ["/after", "지운 메뉴"], ["/states", "자료 안내"], ...(question ? [[question, "질문별 답변"]] : [])];
+const PAGES = [["/", "첫 화면"], ["/log", "기록"], ["/answers", "AI 분석"], ["/brands", "카페별 음료"], ["/after", "지운 메뉴"], ["/states", "자료 안내"], ["/pen", "내 답변에 적기"], ...(question ? [[question, "질문별 답변"]] : [])];
 const MIN_BUTTON = 44;
 const MIN_CONTRAST = 4.5;
 const MIN_TEXT = 12;
@@ -83,9 +83,26 @@ function measure() {
     text: lowest(texts, "size"),
     count: [buttons.length, texts.length],
     cup: cup && Math.round((cup.height / innerHeight) * 100),
-    first: ["h1", ".starter-drinks", ".versus-cups", ".versus-go"].filter((s) => {
-      const r = document.querySelector(s)?.getBoundingClientRect();
-      return r && r.height > 1 && r.bottom <= innerHeight;
+    // 아래로 내리지 않고 보이는 것을 위에서부터. 화면을 볼 수 없는 사람도 배치를 알 수 있게 글로 적는다
+    first: [
+      ["header", "머리말"],
+      [".home-cup .today-glass", "오늘의 컵"],
+      [".home-cup .amounts", "마신 양"],
+      [".starter h1", "한 줄 설명"],
+      [".starter-drinks", "아까 마신 음료"],
+      [".next-one b", "다음 한 잔"],
+      [".next-one > div", "바로 할 일"],
+      [".versus .pen", "AI가 빠뜨린 카페인"],
+      [".versus-cups", "AI 말대로, 내 컵대로"],
+      [".tabbar", "메뉴"],
+    ].flatMap(([s, what]) => {
+      const el = document.querySelector(s);
+      const r = el?.getBoundingClientRect();
+      if (!r || r.height < 2 || r.bottom > innerHeight + 1) return [];
+      const big = [el, ...el.querySelectorAll("*")].filter((e) => !e.closest("svg") && [...e.childNodes].some((n) => n.nodeType === 3 && n.data.trim()) && shown(e)).sort((a, b) => parseFloat(getComputedStyle(b).fontSize) - parseFloat(getComputedStyle(a).fontSize))[0];
+      const style = big && getComputedStyle(big);
+      const hex = "#" + under(el).slice(0, 3).map((v) => v.toString(16).padStart(2, "0")).join("");
+      return [{ what, x: Math.round(r.left), y: Math.round(r.top), w: Math.round(r.width), h: Math.round(r.height), font: style ? `${parseFloat(style.fontSize)}px, 굵기 ${style.fontWeight}` : "", back: hex, text: el.innerText.replace(/\s+/g, " ").trim().slice(0, 60) }];
     }),
   };
 }
@@ -178,7 +195,7 @@ const lines = SCREENS.map(([width, height, screen]) => {
   const home = of.find((r) => r.path === "/");
   return { width, height, screen, over: Math.max(0, ...of.map((r) => r.over)), button: min(of.filter((r) => r.button), (r) => r.button.h), ratio: min(of, (r) => r.contrast.ratio), text: min(of, (r) => r.text.size), cup: home.cup, first: home.first };
 });
-console.table(lines.map(({ first, ...l }) => ({ ...l, first: first.join(" ") })));
+console.table(lines.map(({ first, ...l }) => ({ ...l, first: first.map((f) => f.what).join(", ") })));
 if (bad.length) {
   console.error(`\n기준에 못 미친 곳 ${bad.length}개\n${bad.join("\n")}`);
   process.exit(1);
@@ -188,6 +205,12 @@ const table = `| 화면 | 가로 넘침 | 가장 낮은 버튼 | 가장 낮은 �
 | :--- | :--- | :--- | :--- | :--- | :--- |
 ${lines.map((l) => `| ${l.screen} ${l.width}×${l.height} | ${l.over}px | ${l.button}px | ${l.ratio}:1 | ${l.text}px | 화면의 ${l.cup}% |`).join("\n")}
 | **기준** | 0px | ${MIN_BUTTON}px 이상 | ${MIN_CONTRAST}:1 이상 | ${MIN_TEXT}px 이상 | |`;
+// 처음 보이는 화면을 위에서부터 글로 옮긴 표
+const layout = ({ first }) => `| 위에서부터 | 화면에 있는 글 | 자리와 크기 | 가장 큰 글자 | 바탕 |
+| :--- | :--- | :--- | :--- | :--- |
+${first.map((f) => `| ${f.what} | ${f.what === "오늘의 컵" ? "카페인과 당류가 저마다 차오르는 컵 그림" : f.text || "로고"} | 위에서 ${f.y}px, ${f.w}×${f.h}px | ${f.font || "없음"} | \`${f.back}\` |`).join("\n")}`;
+const phone = lines.find((l) => l.width === 390);
+const pc = lines.find((l) => l.width === 1280);
 writeFileSync(
   join(DOCS, "measured.md"),
   `[README로 돌아가기](../README.md)
@@ -200,6 +223,18 @@ writeFileSync(
 
 ${table}
 
+## 아래로 내리지 않고 보이는 것
+
+휴대폰 390×844
+
+${layout(phone)}
+
+컴퓨터 1280×800. 왼쪽 칸은 컵, 오른쪽 칸은 다음 한 잔부터입니다.
+
+${layout(pc)}
+
+## 재는 방법
+
 - **가로 넘침**: 페이지 너비에서 화면 너비를 뺀 값입니다.
 - **버튼**: 버튼, 입력 칸, 고르는 칸의 높이입니다. 글 속의 링크는 넣지 않았습니다.
 - **글자 대비**: 글자색과 바로 뒤 바탕색의 밝기 비율(WCAG 2.2)입니다. 그림 속 글자와 누를 수 없는 버튼은 넣지 않았습니다.
@@ -209,5 +244,7 @@ const readme = join(FRONT, "../README.md");
 const marked = /(<!-- measured -->\n)[\s\S]*?(\n<!-- \/measured -->)/;
 const text = readFileSync(readme, "utf8");
 if (!marked.test(text)) throw new Error("README에 잰 표를 넣을 자리가 없어요.");
-writeFileSync(readme, text.replace(marked, (_, a, b) => `${a}${table}${b}`));
+const seen = /(<!-- first -->\n)[\s\S]*?(\n<!-- \/first -->)/;
+if (!seen.test(text)) throw new Error("README에 처음 보이는 화면을 넣을 자리가 없어요.");
+writeFileSync(readme, text.replace(marked, (_, a, b) => `${a}${table}${b}`).replace(seen, (_, a, b) => `${a}${layout(phone)}${b}`));
 console.log("\n모두 기준을 넘었어요. docs/measured.md와 README의 표에 적었어요.");

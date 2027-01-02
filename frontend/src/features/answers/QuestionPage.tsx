@@ -76,7 +76,12 @@ function Question({ slug, catalog, initial }: { slug: string; catalog: Catalog; 
       <p className="mb-6 text-sm text-mocha">
         빨간 글씨는 카페 공식 수치이고, 컵은 하루 목표 카페인 {DAY_GOAL.caffeineMg} mg, 당류 {DAY_GOAL.sugarG} g으로 견준 예시예요. AI가 온도를 말하지 않았으면 따뜻한 음료의 수치를 먼저 적었어요.
       </p>
-      <ButtonLink to="/">내 컵에 부어 보기</ButtonLink>
+      <div className="flex flex-wrap gap-2">
+        <ButtonLink to="/">내 컵에 부어 보기</ButtonLink>
+        <ButtonLink to="/pen" variant="outline">
+          내 답변에 카페인 적기
+        </ButtonLink>
+      </div>
     </Page>
   );
 }

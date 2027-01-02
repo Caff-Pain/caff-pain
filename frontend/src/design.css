@@ -20,6 +20,7 @@
   --head: 65px; /* 머리말의 높이 */
   --tabs: 61px; /* 아래쪽 메뉴의 높이 */
   --side: 20px; /* 화면 양옆 여백 */
+  --next: 132px; /* 컵 바로 아래 '다음 한 잔'의 높이 */
 }
 
 /* 글꼴은 하나만 쓰고 크기와 굵기로 순서를 나눈다: 제목 22/800, 양 20/800, 음료 17/700, 설명 13/400 */
@@ -117,12 +118,12 @@ body {
   font-weight: 400;
 }
 
-/* 컵이 놓인 자리. 휴대폰에서는 머리말과 아래쪽 메뉴 사이를 꽉 채운다 */
+/* 컵이 놓인 자리. 휴대폰에서는 컵과 '다음 한 잔'이 머리말과 아래쪽 메뉴 사이를 꽉 채운다 */
 .home-cup {
   display: flex;
   flex-direction: column;
-  min-height: calc(100svh - var(--head) - var(--tabs));
-  padding: 16px var(--side) 10px;
+  min-height: calc(100svh - var(--head) - var(--tabs) - var(--next));
+  padding: 14px var(--side) 14px;
   background: var(--honey);
 }
 .home-cup h1:not(.sr-only) {
@@ -209,11 +210,56 @@ body {
   color: var(--sugar);
 }
 
+/* 다음 한 잔. 아무것도 누르지 않아도 첫 화면에서 주문할 수 있다 */
+.next-one {
+  display: grid;
+  gap: 8px;
+  min-height: var(--next);
+  margin: 0 calc(var(--side) * -1) 22px;
+  padding: 10px var(--side);
+  border-block: 2px solid var(--espresso);
+}
+.next-one span {
+  display: block;
+  font-size: 0.875rem;
+}
+.next-one b {
+  display: block;
+  overflow: hidden;
+  font-size: 1.375rem;
+  font-weight: 800;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.next-one > div {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.next-one > div > * {
+  display: grid;
+  place-items: center;
+  min-height: 48px;
+  padding: 4px 8px;
+  border: 1px solid var(--espresso);
+  border-radius: 4px;
+  font-weight: 700;
+}
+.next-one button {
+  background: var(--espresso);
+  color: #fff;
+}
+.next-none {
+  align-content: center;
+  font-size: 1.0625rem;
+  font-weight: 700;
+}
+
 /* 다음 음료 다섯 잔 */
 .home-next {
-  padding: 20px var(--side) 24px;
-  scroll-margin-top: -15px;
-  min-height: calc(100svh - var(--head) - var(--tabs));
+  padding: 0 var(--side) 24px;
 }
 .home-next > h2 {
   font-size: 1.375rem;
@@ -350,43 +396,44 @@ body {
   line-height: 1.3;
   letter-spacing: -0.02em;
 }
-.versus-ais {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 6px;
-  margin-top: 12px;
+.versus-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
 }
-.versus-ais button {
+.versus-head select {
+  flex-shrink: 0;
+  max-width: 9.5rem;
   min-height: 44px;
-  padding: 4px;
-  border: 1px solid var(--mocha);
+  padding: 0 10px;
+  border: 2px solid var(--espresso);
   border-radius: 4px;
-  font-size: 0.875rem;
+  background: #fff;
+  font-size: 0.9375rem;
   font-weight: 700;
-  line-height: 1.2;
 }
-.versus-ais button[aria-pressed="true"] {
-  border-color: var(--espresso);
-  background: var(--espresso);
-  color: #fff;
+.pen-q {
+  margin-top: 4px;
+  font-size: 0.875rem;
 }
-.versus-ask {
-  margin-top: 6px;
-}
-.versus-then {
-  margin-top: 22px;
-  font-size: 1.125rem;
-  font-weight: 800;
+.pen-q a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  color: var(--mocha);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 /* AI 답변 위에 빨간펜으로 적은 카페인 */
 .pen {
-  margin-top: 14px;
-  padding: 4px 0 4px 2px;
+  padding: 2px 0;
   border-block: 2px solid var(--espresso);
 }
 .pen p {
-  padding: 10px 0;
+  padding: 8px 0;
+  font-size: 1.0625rem;
   line-height: 1.9;
   word-break: keep-all;
   overflow-wrap: anywhere;
@@ -403,9 +450,8 @@ body {
 }
 .pen ins {
   display: inline-block;
-  margin: 0 2px 0 5px;
+  margin-right: 2px;
   color: var(--rust);
-  font-size: 0.9375rem;
   font-weight: 800;
   text-decoration: none;
 }
@@ -414,43 +460,36 @@ body {
   background: var(--rust);
   color: #fff;
 }
-.pen-sum {
-  margin-top: 10px;
-  font-size: 0.9375rem;
+.pen-none {
+  padding: 14px 0;
+  border-block: 2px solid var(--espresso);
 }
-.pen-sum a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  font-weight: 700;
-  text-decoration: underline;
-  text-underline-offset: 4px;
+.pen-page {
+  display: grid;
+  gap: 28px;
 }
-.paste summary {
-  min-height: 48px;
-  align-content: center;
-  font-weight: 700;
-  cursor: pointer;
-}
-.paste label {
+.pen-page label,
+.pen-page h2 {
   display: block;
-  font-size: 0.875rem;
+  margin-bottom: 8px;
+  font-size: 1.125rem;
+  font-weight: 800;
 }
-.paste textarea {
+.pen-page textarea {
   width: 100%;
-  margin-top: 8px;
-  padding: 10px;
-  border: 1px solid var(--espresso);
+  padding: 12px;
+  border: 2px solid var(--espresso);
   border-radius: 4px;
+  line-height: 1.6;
 }
-.paste textarea::placeholder {
+.pen-page textarea::placeholder {
   color: var(--mocha);
 }
 .paste-go {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  margin-top: 8px;
+  margin-top: 10px;
 }
 .versus-cups {
   display: grid;
@@ -472,46 +511,12 @@ body {
 .versus-side[data-over="true"] {
   background: #ffb393;
 }
-.versus-side h4 {
+.versus-side h3 {
   font-size: 1rem;
   font-weight: 800;
 }
 .versus-side .today-glass {
   min-height: 9.5rem;
-}
-.versus-side .amounts dd {
-  font-size: 0.875rem;
-}
-.versus-side .amounts dt {
-  font-size: 0.75rem;
-}
-.versus-side .amounts dt svg {
-  width: 14px;
-}
-/* 좁은 화면에서는 두 양을 위아래로 놓아 숫자가 잘리지 않게 한다 */
-@media (max-width: 1099.98px) {
-  .versus-side .amounts {
-    grid-template-columns: 1fr;
-    padding-top: 6px;
-  }
-  .versus-side .amounts > div {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 4px;
-    padding: 1px 4px;
-  }
-  .versus-side .amounts > div + div {
-    border-left: 0;
-  }
-}
-@media (max-width: 379.98px) {
-  .versus-side .amounts dt svg {
-    display: none;
-  }
-  .versus-side .amounts dd {
-    font-size: 0.8125rem;
-  }
 }
 .versus-result {
   margin-top: 8px;
@@ -524,49 +529,26 @@ body {
   font-size: 0.8125rem;
   line-height: 1.4;
 }
-.versus-drink > * {
-  display: block;
-}
-.versus-drink a {
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
 .versus-none {
   margin: auto;
   padding: 0 8px;
   font-weight: 700;
 }
-.versus-go {
-  display: grid;
-  gap: 6px;
-  margin-top: 8px;
-}
-.versus-go > * {
-  display: grid;
-  place-items: center;
-  min-height: 48px;
-  padding: 4px 10px;
-  border: 1px solid var(--espresso);
-  border-radius: 4px;
-  font-weight: 700;
-  line-height: 1.25;
-  text-align: center;
-}
-.versus-go > button {
-  background: var(--espresso);
-  color: #fff;
-}
-.versus-note {
+.versus-more {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px 16px;
+  gap: 4px 18px;
   margin-top: 10px;
-  color: var(--mocha);
-  font-size: 0.8125rem;
+  font-size: 0.9375rem;
 }
-.versus-note > p {
-  flex: 1 1 16rem;
+.versus-more a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
 
 /* 하루에 한 컵씩, 지난 7일 */
@@ -617,58 +599,128 @@ body {
   max-width: 64rem;
   margin-inline: auto;
 }
-.found h3,
+.two-cups h2,
+.latte h2,
 .gap-fact h2 {
-  max-width: 22em;
+  max-width: 20em;
   font-size: 1.625rem;
   font-weight: 800;
   line-height: 1.3;
   letter-spacing: -0.02em;
 }
-.found-lead {
-  max-width: 42em;
-  margin-top: 10px;
-  font-size: 1.0625rem;
-}
-.found table {
+.two-cups table,
+.latte table {
   width: 100%;
-  margin-top: 18px;
+  margin-top: 16px;
   border-top: 2px solid var(--espresso);
-  table-layout: fixed;
   text-align: left;
 }
-.found th,
-.found td {
+.two-cups caption {
+  margin-bottom: 8px;
+  font-size: 0.875rem;
+  text-align: left;
+}
+.two-cups tr {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+  min-height: 36px;
+  border-bottom: 1px solid rgb(36 19 14 / 0.2);
+}
+.two-cups th {
+  font-size: 0.875rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+.two-cups th small {
+  display: none;
+}
+.two-cups td {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.two-cups td a {
+  flex-shrink: 0;
+  width: 4.4rem;
+  font-size: 0.875rem;
+  font-weight: 700;
+  text-align: right;
+}
+.two-cups [data-over] td a {
+  color: var(--rust);
+}
+/* 막대가 두 잔의 카페인, 세로줄이 하루 권고량 400 mg */
+.two-bar {
+  position: relative;
+  flex: 1;
+  height: 12px;
+}
+.two-bar i {
+  display: block;
+  height: 100%;
+  background: var(--mocha);
+}
+.two-cups [data-over] .two-bar i {
+  background: var(--rust);
+}
+.two-bar u {
+  position: absolute;
+  top: -5px;
+  bottom: -5px;
+  width: 2px;
+  background: var(--espresso);
+}
+.two-source {
+  margin-top: 10px;
+  font-size: 0.875rem;
+}
+.two-source a {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.found-gap {
+  max-width: 42em;
+  margin: 18px 0;
+  font-size: 1.0625rem;
+}
+.latte table {
+  table-layout: fixed;
+}
+.latte th,
+.latte td {
   padding: 9px 10px 9px 0;
   border-bottom: 1px solid rgb(36 19 14 / 0.2);
   vertical-align: top;
 }
-.found thead th {
+.latte thead th {
   font-size: 0.8125rem;
   font-weight: 400;
 }
-.found tbody th,
-.found td > a {
+.latte tbody th,
+.latte td > a {
   font-weight: 700;
 }
-.found th:first-child {
+.latte td > a {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.latte th:first-child {
   width: 25%;
 }
-.found th:nth-child(2) {
+.latte th:nth-child(2) {
   width: 27%;
 }
-.found td small {
+.latte td small {
   display: block;
   color: var(--mocha);
   font-size: 0.75rem;
 }
-.found-bar {
+.latte-bar {
   display: block;
   height: 8px;
   margin-bottom: 5px;
-}
-.found .gap-fact {
-  margin-bottom: 36px;
 }
 .gap-fact dl {
   margin-top: 18px;
@@ -723,15 +775,6 @@ body {
   min-height: 44px;
   text-decoration: underline;
   text-underline-offset: 4px;
-}
-.found-foot {
-  margin-top: 14px;
-}
-.found-foot a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 32px;
-  font-weight: 700;
 }
 .data-state {
   padding: 16px var(--side);
@@ -912,8 +955,13 @@ body {
     padding: 0 clamp(8px, 1.6vw, 22px);
     white-space: nowrap;
   }
-  .topnav a + a {
-    background: linear-gradient(var(--mocha) 0 0) left / 1px 14px no-repeat;
+  .topnav a + a::before {
+    width: 1px;
+    height: 14px;
+    margin-left: calc(clamp(8px, 1.6vw, 22px) * -1);
+    margin-right: clamp(8px, 1.6vw, 22px);
+    background: var(--mocha);
+    content: "";
   }
   .topnav a:hover,
   .topnav a[aria-current] {
@@ -929,7 +977,17 @@ body {
     display: grid;
     grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
     min-height: calc(100svh - var(--head));
-    background: linear-gradient(to right, var(--honey) calc(100% * 5 / 12), #fff 0);
+  }
+  /* 컵 칸의 바탕을 아래까지 잇는다 */
+  .home {
+    position: relative;
+  }
+  .home::before {
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: calc(100% * 5 / 12);
+    background: var(--honey);
+    content: "";
   }
   .home-cup {
     position: sticky;
@@ -948,9 +1006,22 @@ body {
     font-size: 1.375rem;
   }
   .home-next {
-    min-height: 0;
     max-width: 60rem;
-    padding: 28px 40px;
+    padding: 24px 40px 28px;
+  }
+  .next-one {
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    min-height: 0;
+    margin: 0 0 24px;
+    padding: 0 0 20px;
+    border-top: 0;
+  }
+  .next-one b {
+    font-size: 1.75rem;
+  }
+  .next-one > div > * {
+    padding-inline: 18px;
   }
   .home-lists {
     display: grid;
@@ -967,21 +1038,8 @@ body {
   .home-search {
     margin-top: 14px;
   }
-  .versus-ais {
-    grid-template-columns: repeat(6, auto);
-    justify-content: start;
-  }
-  .versus-ais button {
-    padding-inline: 12px;
-  }
-  .versus-go {
-    grid-template-columns: 1fr 1fr;
-  }
   .versus-side .today-glass {
     min-height: 11rem;
-  }
-  .versus-side .amounts dd {
-    font-size: 1rem;
   }
   .week {
     grid-template-columns: 5fr 7fr;
@@ -992,9 +1050,24 @@ body {
   .found {
     padding: 44px 40px;
   }
-  .found h3,
+  .two-cups h2,
+  .latte h2,
   .gap-fact h2 {
     font-size: 2rem;
+  }
+  .two-cups tr {
+    grid-template-columns: 24rem minmax(0, 1fr);
+  }
+  .two-cups th small {
+    display: inline;
+    margin-left: 6px;
+    color: var(--mocha);
+    font-size: 0.8125rem;
+    font-weight: 400;
+  }
+  .pen-page {
+    grid-template-columns: 1fr 1fr;
+    gap: 40px;
   }
   .gap-dots {
     grid-template-columns: repeat(42, 1fr);
@@ -1047,8 +1120,11 @@ body {
   }
 }
 
-/* 두 칸이 좁은 태블릿에서는 출처를 음료 아래에 놓는다 */
+/* 두 칸이 좁은 태블릿에서는 주문 버튼과 출처를 음료 아래에 놓는다 */
 @media (min-width: 768px) and (max-width: 1099.98px) {
+  .next-one {
+    grid-template-columns: 1fr;
+  }
   .home-lists > div {
     min-width: 0;
   }
@@ -1067,9 +1143,6 @@ body {
   }
   .pick-source span {
     display: none;
-  }
-  .versus-ais {
-    grid-template-columns: repeat(3, 1fr);
   }
 }
 
